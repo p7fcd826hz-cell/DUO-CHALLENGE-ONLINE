@@ -380,22 +380,34 @@ footer{color:#7788a2;padding:34px 20px;letter-spacing:.04em}
 }
 
 
-.duo-number-history{display:grid;gap:10px;margin-top:14px;text-align:left}
-.duo-number-player{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.035)}
-.duo-number-player strong{display:block;margin-bottom:7px}
-.duo-number-chip{display:inline-block;margin:3px;padding:5px 8px;border-radius:8px;background:rgba(165,243,107,.1);font-size:12px}
-
-
-.duo-chat-panel{margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.035)}
-.duo-chat-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
-.duo-chat-heading span,.duo-chat-panel small{font-size:11px;color:var(--muted)}
-.duo-chat-messages{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
-.duo-chat-message{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere;font-size:13px}
-.duo-chat-message strong{color:var(--accent);white-space:nowrap}
-.duo-chat-compose{display:flex;gap:8px;margin-bottom:8px}
-.duo-chat-compose input{min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
-.duo-chat-compose button{padding:10px 14px;border:0;border-radius:10px;background:var(--accent);color:#101820;font-weight:800}
-
+/* Color accents: green for progress, red for competitive DUO, orange for highlights, violet for arcade */
+#duoSetupScreen .section-title,#lobbyScreen h2{color:#ff8297}
+#duoSetupScreen .primary,#lobbyScreen .primary{background:linear-gradient(135deg,#ff647f,#d83d62);color:#fff}
+#homeScreen .mode-card:nth-child(2){border-color:#ff647f66}
+#homeScreen .mode-card:nth-child(2) .mode-icon{color:#ff8297}
+#arcadeScreen .section-title,#arcadeScreen .tag{color:#b4a7ff}
+</style>
+<style>
+/* DUO MESSENGER — permanent social layer */
+:root{--duo-red:#ff647f;--duo-orange:#ffad5c;--duo-violet:#9b8cff;--duo-green:#43dfaa}
+.dc-chat-fab{position:fixed;right:20px;bottom:22px;z-index:9998;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(145deg,#43dfaa,#138d72);color:#071710;font-size:26px;font-weight:900;box-shadow:0 12px 35px #0008,0 0 0 5px #43dfaa22;cursor:pointer}
+.dc-chat-fab .dc-unread{position:absolute;right:-2px;top:-3px;min-width:21px;height:21px;border-radius:20px;background:var(--duo-red);color:white;font-size:11px;display:none;align-items:center;justify-content:center;border:2px solid #0b1321}
+.dc-chat-panel{position:fixed;right:18px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 125px));background:#101a2b;border:1px solid #43dfaa55;border-radius:22px;box-shadow:0 24px 80px #000b;display:none;overflow:hidden;color:#f4f7ff}
+.dc-chat-panel.open{display:flex;flex-direction:column}
+.dc-chat-head{padding:15px 16px;background:linear-gradient(110deg,#123c36,#17243a 60%,#402131);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dc-chat-head strong{font-size:16px;letter-spacing:.04em}.dc-chat-head small{display:block;color:#a8bdc7;font-size:11px;margin-top:3px}
+.dc-chat-close{background:#ffffff18;color:white;border:1px solid #ffffff22;border-radius:10px;padding:7px 10px;font-size:18px}
+.dc-chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;background:#0b1422}
+.dc-chat-tab{border:1px solid #ffffff18;background:#17243a;color:#aebbd0;border-radius:11px;padding:10px;font-weight:800}.dc-chat-tab.active{background:#174d42;color:#8ff0c9;border-color:#43dfaa88}
+.dc-chat-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:9px}
+.dc-chat-toolbar{display:flex;gap:7px}.dc-chat-toolbar input,.dc-chat-compose input{min-width:0;flex:1;background:#0b1422;border:1px solid #ffffff20;color:white;border-radius:11px;padding:11px;font-size:13px}
+.dc-chat-action{border:0;border-radius:11px;padding:10px 12px;background:#43dfaa;color:#071710;font-weight:900;white-space:nowrap}.dc-chat-action.red{background:#ff647f;color:#240711}.dc-chat-list{display:flex;flex-direction:column;gap:6px;max-height:125px;overflow:auto}
+.dc-chat-person{width:100%;text-align:left;border:1px solid #ffffff14;background:#17243a;color:#f4f7ff;border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.dc-chat-person.active{border-color:#43dfaa;background:#174035}.dc-chat-person small{color:#9aa9bf;display:block;margin-top:3px}.dc-chat-messages{flex:1;min-height:90px;overflow:auto;background:#0a1321;border:1px solid #ffffff12;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.dc-chat-empty{color:#8293aa;text-align:center;font-size:12px;margin:auto;padding:16px}.dc-bubble{max-width:84%;padding:9px 11px;border-radius:14px;background:#24334a;align-self:flex-start;overflow-wrap:anywhere;font-size:13px;line-height:1.4}.dc-bubble.mine{align-self:flex-end;background:#17664f;color:#effff8}.dc-bubble time{display:block;font-size:9px;opacity:.65;margin-top:4px;text-align:right}
+.dc-chat-compose{display:flex;gap:7px}.dc-chat-foot{font-size:10px;color:#8293aa;text-align:center}.dc-chat-request{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#3a2632;border:1px solid #ff647f55;padding:8px;border-radius:10px;font-size:12px}
+.dc-chat-badge{font-size:10px;padding:4px 7px;border-radius:20px;background:#ff647f;color:#fff;font-weight:900}
+.dc-chat-panel button:focus-visible,.dc-chat-fab:focus-visible{outline:3px solid #ffad5c;outline-offset:3px}
+@media(max-width:520px){.dc-chat-fab{right:14px;bottom:15px;width:58px;height:58px}.dc-chat-panel{right:8px;bottom:82px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 100px))}}
 </style>
 </head>
 <body>
@@ -403,6 +415,29 @@ footer{color:#7788a2;padding:34px 20px;letter-spacing:.04em}
   <div class="logo">DUO <span>CHALLENGE</span></div>
   <div style="display:flex;align-items:center;gap:12px"><button class="secondary" id="soundToggle" type="button" onclick="toggleGameSound()" style="padding:8px 11px">🔊 Sound ON</button><div class="status" id="connectionStatus">● Initializing...</div></div>
 </header>
+
+<!-- PERMANENT DUO MESSENGER -->
+<button class="dc-chat-fab" id="dcChatFab" type="button" aria-label="Open messages" onclick="dcToggleChat()">✉<span class="dc-unread" id="dcUnread">0</span></button>
+<aside class="dc-chat-panel" id="dcChatPanel" aria-label="DUO Messenger">
+  <div class="dc-chat-head"><div><strong>DUO MESSENGER</strong><small id="dcChatStatus">Connecting to messages…</small></div><button class="dc-chat-close" type="button" onclick="dcToggleChat(false)" aria-label="Close">×</button></div>
+  <div class="dc-chat-tabs"><button class="dc-chat-tab active" id="dcFriendsTab" onclick="dcSelectTab('friends')">FRIENDS</button><button class="dc-chat-tab" id="dcRoomTab" onclick="dcSelectTab('room')">ROOM CHAT</button></div>
+  <div class="dc-chat-body">
+    <div id="dcFriendsView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+      <div class="dc-chat-toolbar"><input id="dcFriendCode" maxlength="8" placeholder="Enter friend's 6-character code"><button class="dc-chat-action" onclick="dcAddFriend()">ADD</button></div>
+      <div id="dcFriendCodeOwn" class="dc-chat-foot">Your friend code: preparing…</div><div class="dc-chat-toolbar"><button class="dc-chat-action" style="flex:1" onclick="dcCopyFriendCode()">COPY MY CODE</button><button class="dc-chat-action" style="background:#9b8cff;color:#100d28" onclick="dcSetPlayerName()">SET MY NAME</button></div>
+      <div id="dcRequests"></div>
+      <div class="dc-chat-list" id="dcFriendList"><div class="dc-chat-empty">Your friends will appear here.</div></div>
+      <div class="dc-chat-messages" id="dcFriendMessages"><div class="dc-chat-empty">Choose a friend to start chatting, even when no game is running.</div></div>
+      <div class="dc-chat-compose"><input id="dcFriendMessage" maxlength="1000" placeholder="Write a message…" onkeydown="if(event.key==='Enter')dcSendFriendMessage()"><button class="dc-chat-action" onclick="dcSendFriendMessage()">SEND</button></div>
+    </div>
+    <div id="dcRoomView" style="display:none;flex-direction:column;gap:8px;flex:1;min-height:0">
+      <div class="dc-chat-foot" id="dcRoomHint">Join a DUO room to use its room chat. You do not need to start a game.</div>
+      <div class="dc-chat-messages" id="dcRoomMessages"><div class="dc-chat-empty">Room messages will appear here.</div></div>
+      <div class="dc-chat-compose"><input id="dcRoomMessage" maxlength="1000" placeholder="Message your room…" onkeydown="if(event.key==='Enter')dcSendRoomMessage()"><button class="dc-chat-action" onclick="dcSendRoomMessage()">SEND</button></div>
+    </div>
+  </div>
+</aside>
+
 
 <main>
 
@@ -1064,7 +1099,7 @@ const LOGIC_QUESTIONS = [
  ["What comes next: 1, 1, 2, 3, 5, 8, ...?",["11","12","13","15"],"13","Each term is the sum of the previous two."],
  ["You have 3 apples and take away 2. How many do you have?",["1","2","3","5"],"2","You took two apples, so you have two."],
  ["Which number is different: 9, 16, 25, 30, 36?",["9","16","30","36"],"30","All the others are perfect squares."],
- ["If yesterday was Monday, what day is tomorrow?",["Tuesday","Wednesday","Thursday","Sunday"],"Wednesday","If yesterday was Monday, today is Tuesday; tomorrow is Wednesday."],
+ ["If yesterday was Monday, what day is tomorrow?",["Tuesday","Wednesday","Thursday","Sunday"],"Wednesday","Yesterday Monday means today Tuesday."],
  ["A farmer has 10 sheep. All but 3 run away. How many remain?",["3","7","10","0"],"3","All but three means three remain."],
  ["What comes next: 5, 10, 20, 40, ...?",["45","60","80","100"],"80","Each number doubles."],
  ["Which word is the odd one out?",["Triangle","Square","Circle","Cube"],"Cube","A cube is three-dimensional."],
@@ -1595,8 +1630,7 @@ import {
   update,
   onValue,
   runTransaction,
-  remove,
-  push
+  remove
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
 /* ---------- FIREBASE CONFIGURATION ---------- */
@@ -1800,6 +1834,7 @@ async function createRoom() {
     currentRoomCode=code;
 
     listenRoom(code);
+    if(window.dcSelectTab) window.dcSelectTab('room');
 
     showScreen("lobbyScreen");
 
@@ -1865,6 +1900,7 @@ async function joinRoom() {
 
     currentRoomCode=code;
     listenRoom(code);
+    if(window.dcSelectTab) window.dcSelectTab('room');
     showScreen("lobbyScreen");
 
   } catch(error) {
@@ -1978,6 +2014,7 @@ async function leaveRoom() {
   currentRoomCode=null;
   currentRoom=null;
   duoIsHost=false;
+  if(window.dcSelectTab) window.dcSelectTab('room');
 
   showScreen("homeScreen");
 }
@@ -2004,10 +2041,41 @@ window.firebaseDuo={
   onValue,
   runTransaction,
   remove,
-  push,
   roomRef,
   playerRef
 };
+
+
+
+/* =========================================================
+   DUO MESSENGER — persistent friends chat + room chat
+   This is independent of the mini-game screen/state.
+========================================================= */
+let dcMyProfile=null, dcFriendUid=null, dcFriendName='', dcActiveTab='friends';
+let dcFriendsUnsub=null, dcRequestsUnsub=null, dcFriendMessagesUnsub=null, dcRoomMessagesUnsub=null;
+let dcFriendRecords={};
+const dcEl=id=>document.getElementById(id);
+const dcSafe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dcChatId(a,b){return [a,b].sort().join('_');}
+function dcSetStatus(t){const e=dcEl('dcChatStatus');if(e)e.textContent=t;}
+function dcSetEmpty(id,msg){const e=dcEl(id);if(e)e.innerHTML='<div class="dc-chat-empty">'+dcSafe(msg)+'</div>';}
+function dcRenderMessages(id,data){const box=dcEl(id);if(!box)return;box.innerHTML='';const rows=Object.entries(data||{}).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)).slice(-150);if(!rows.length){dcSetEmpty(id,'No messages yet. Start the conversation!');return;}for(const [key,m] of rows){const mine=m.uid===currentUser?.uid;const div=document.createElement('div');div.className='dc-bubble'+(mine?' mine':'');const body=document.createElement('div');body.textContent=m.text||'';const time=document.createElement('time');time.textContent=new Date(m.createdAt||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});div.append(body,time);box.appendChild(div);}box.scrollTop=box.scrollHeight;}
+function dcWatchMessages(path,id,old){if(old)old();return onValue(ref(db,path),snap=>dcRenderMessages(id,snap.val()||{}),err=>{console.warn('Chat listener:',err);dcSetEmpty(id,'Could not load messages. Check Firebase access.');});}
+async function dcEnsureProfile(user){const pRef=ref(db,'users/'+user.uid+'/profile');let snap=await get(pRef);let p=snap.val();if(!p?.friendCode){let code='';for(let i=0;i<8;i++){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code+=chars[Math.floor(Math.random()*chars.length)];}const codeRef=ref(db,'friendCodes/'+code);if((await get(codeRef)).exists())return dcEnsureProfile(user);p={...(p||{}),name:localStorage.getItem('duoPlayerName')||'Player',friendCode:code,createdAt:Date.now()};await set(pRef,p);await set(codeRef,user.uid);}dcMyProfile=p;dcEl('dcFriendCodeOwn').textContent='Your friend code: '+p.friendCode+' · Share it with friends';dcSetStatus('Connected · Permanent messages');}
+function dcListenFriends(){if(dcFriendsUnsub)dcFriendsUnsub();dcFriendsUnsub=onValue(ref(db,'users/'+currentUser.uid+'/friends'),snap=>{dcFriendRecords=snap.val()||{};dcRenderFriendList();});if(dcRequestsUnsub)dcRequestsUnsub();dcRequestsUnsub=onValue(ref(db,'friendRequests/'+currentUser.uid),snap=>{const box=dcEl('dcRequests');box.innerHTML='';const req=snap.val()||{};for(const [uid,r] of Object.entries(req)){const row=document.createElement('div');row.className='dc-chat-request';const label=document.createElement('span');label.textContent=(r.name||'Player')+' wants to be friends';const btn=document.createElement('button');btn.className='dc-chat-action';btn.textContent='ACCEPT';btn.onclick=()=>dcAcceptFriend(uid,r.name||'Player');row.append(label,btn);box.append(row);}});}
+function dcRenderFriendList(){const box=dcEl('dcFriendList');box.innerHTML='';const entries=Object.entries(dcFriendRecords);if(!entries.length){dcSetEmpty('dcFriendList','No friends yet. Share your code or add a friend above.');return;}for(const [uid,f] of entries){const b=document.createElement('button');b.className='dc-chat-person'+(uid===dcFriendUid?' active':'');const left=document.createElement('span');left.innerHTML='<strong>'+dcSafe(f.name||'Friend')+'</strong><small>Tap to open conversation</small>';const tag=document.createElement('span');tag.textContent='CHAT';tag.style.color='#8ff0c9';b.append(left,tag);b.onclick=()=>dcOpenFriend(uid,f.name||'Friend');box.append(b);}}
+async function dcAddFriend(){try{await requireOnline();const code=dcEl('dcFriendCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(code)){alert('Enter the 8-character friend code.');return;}if(code===dcMyProfile?.friendCode){alert("That's your own friend code.");return;}const s=await get(ref(db,'friendCodes/'+code));if(!s.exists()){alert('Friend code not found.');return;}const uid=s.val();if(dcFriendRecords[uid]){alert('This player is already your friend.');return;}const target=await get(ref(db,'users/'+uid+'/profile'));const name=target.val()?.name||'Player';await set(ref(db,'friendRequests/'+uid+'/'+currentUser.uid),{uid:currentUser.uid,name:dcMyProfile?.name||'Player',createdAt:Date.now()});dcEl('dcFriendCode').value='';alert('Friend request sent to '+name+'.');}catch(e){console.error(e);alert('Could not send request: '+e.message);}}
+async function dcAcceptFriend(uid,name){try{const me=dcMyProfile?.name||'Player';await update(ref(db),{'users/'+currentUser.uid+'/friends/'+uid:{name,addedAt:Date.now()},'users/'+uid+'/friends/'+currentUser.uid:{name:me,addedAt:Date.now()}});await remove(ref(db,'friendRequests/'+currentUser.uid+'/'+uid));dcOpenFriend(uid,name);dcRenderFriendList();}catch(e){alert('Could not accept request: '+e.message);}}
+function dcOpenFriend(uid,name){dcFriendUid=uid;dcFriendName=name;dcRenderFriendList();if(dcFriendMessagesUnsub)dcFriendMessagesUnsub();const id=dcChatId(currentUser.uid,uid);dcFriendMessagesUnsub=onValue(ref(db,'privateChats/'+id+'/messages'),snap=>dcRenderMessages('dcFriendMessages',snap.val()||{}),err=>{console.error(err);dcSetEmpty('dcFriendMessages','Unable to load this conversation.');});}
+async function dcSendFriendMessage(){const input=dcEl('dcFriendMessage');const text=input.value.trim();if(!text||!dcFriendUid)return;if(!currentUser)return;try{const path='privateChats/'+dcChatId(currentUser.uid,dcFriendUid)+'/messages/'+Date.now()+'_'+currentUser.uid.slice(0,6);await set(ref(db,path),{uid:currentUser.uid,name:dcMyProfile?.name||'Player',text,createdAt:Date.now()});input.value='';}catch(e){alert('Message not sent: '+e.message);}}
+function dcWatchRoom(){if(dcRoomMessagesUnsub){dcRoomMessagesUnsub();dcRoomMessagesUnsub=null;}const code=window.getCurrentRoomCode?.();const hint=dcEl('dcRoomHint');if(!code){if(hint)hint.textContent='You are not in a DUO room. Join or create a room to use its room chat.';dcSetEmpty('dcRoomMessages','Room chat becomes available as soon as you enter a room — no game needs to start.');return;}if(hint)hint.textContent='Room '+code+' · chat is available before, during and after a game.';dcRoomMessagesUnsub=onValue(ref(db,'rooms/'+code+'/chat/messages'),snap=>dcRenderMessages('dcRoomMessages',snap.val()||{}),err=>{console.error(err);dcSetEmpty('dcRoomMessages','Room chat access failed. Check Firebase rules.');});}
+async function dcSendRoomMessage(){const input=dcEl('dcRoomMessage');const text=input.value.trim();const code=window.getCurrentRoomCode?.();if(!code){alert('Join a DUO room first.');return;}if(!text||!currentUser)return;try{await set(ref(db,'rooms/'+code+'/chat/messages/'+Date.now()+'_'+currentUser.uid.slice(0,6)),{uid:currentUser.uid,name:dcMyProfile?.name||window.getDuoPlayerName?.()||'Player',text,createdAt:Date.now()});input.value='';}catch(e){alert('Room message not sent: '+e.message);}}
+window.dcCopyFriendCode=async()=>{try{await navigator.clipboard.writeText(dcMyProfile?.friendCode||'');alert('Friend code copied.');}catch(e){prompt('Copy your friend code:',dcMyProfile?.friendCode||'');}};
+window.dcSetPlayerName=async()=>{const name=prompt('Choose the name your friends will see:',dcMyProfile?.name||'Player');if(!name||!name.trim())return;try{dcMyProfile={...dcMyProfile,name:name.trim().slice(0,20)};await set(ref(db,'users/'+currentUser.uid+'/profile'),dcMyProfile);dcEl('dcFriendCodeOwn').textContent='Your friend code: '+dcMyProfile.friendCode+' · Share it with friends';alert('Your display name was updated.');}catch(e){alert('Could not update your name: '+e.message);}};
+window.dcToggleChat=(force)=>{const panel=dcEl('dcChatPanel');const open=typeof force==='boolean'?force:!panel.classList.contains('open');panel.classList.toggle('open',open);if(open)dcWatchRoom();};
+window.dcSelectTab=(tab)=>{dcActiveTab=tab;dcEl('dcFriendsView').style.display=tab==='friends'?'flex':'none';dcEl('dcRoomView').style.display=tab==='room'?'flex':'none';dcEl('dcFriendsTab').classList.toggle('active',tab==='friends');dcEl('dcRoomTab').classList.toggle('active',tab==='room');if(tab==='room')dcWatchRoom();};
+window.dcAddFriend=dcAddFriend;window.dcAcceptFriend=dcAcceptFriend;window.dcSendFriendMessage=dcSendFriendMessage;window.dcSendRoomMessage=dcSendRoomMessage;
+(async()=>{try{const user=await requireOnline();await dcEnsureProfile(user);dcListenFriends();}catch(e){console.warn('DUO Messenger setup:',e);dcSetStatus('Offline · waiting for Firebase');}})();
 
 </script>
 
@@ -2078,14 +2146,14 @@ window.firebaseDuo={
       langRows.push([`Which ${language} word or phrase matches “${meaning}”?`,makeOptions(word,(VOCAB[language][level]||[]).map(x=>x[0])),word,`“${meaning}” corresponds to “${word}”.`]);
     })));
   }
-  addVariantSet('Languages',langRows,Math.min(400,langRows.length),'extra_language');
+  addVariantSet('Languages',langRows,400,'extra_language');
   // Existing curated subject banks are extended with differently framed review questions.
   const cultureRows=(typeof CULTURE_QUESTIONS!=='undefined'?CULTURE_QUESTIONS:[]);
   const logicRows=(typeof LOGIC_QUESTIONS!=='undefined'?LOGIC_QUESTIONS:[]);
   const scienceRows=(typeof SCIENCE_QUESTIONS!=='undefined'?SCIENCE_QUESTIONS:[]);
-  addVariantSet('Culture',cultureRows,Math.min(400,cultureRows.length),'extra_culture');
-  addVariantSet('Logic',logicRows,Math.min(400,logicRows.length),'extra_logic');
-  addVariantSet('Science',scienceRows,Math.min(400,scienceRows.length),'extra_science');
+  addVariantSet('Culture',cultureRows,400,'extra_culture');
+  addVariantSet('Logic',logicRows,400,'extra_logic');
+  addVariantSet('Science',scienceRows,400,'extra_science');
   // 400 freshly calculated arithmetic / algebra / geometry questions (answers computed, not guessed).
   let m=0;
   const pushMath=(question,answer,wrong,explanation)=>{
@@ -2413,7 +2481,7 @@ function renderDuoGame(room){
 
         <div class="duo-options">
           ${question.inputType==="number"
-            ? `<div class="duo-number-hunt"><input id="duoNumericAnswer" type="number" min="0" max="${Number(question.max || question.rangeMax || 1000)}" placeholder="Enter your next guess" style="width:100%;padding:14px;border-radius:12px;background:#101020;color:white;border:1px solid var(--border)"><button class="duo-answer-option" onclick="submitDuoAnswer(-1)">GUESS NUMBER</button><div class="arcade-hint">You can make as many guesses as you like before time runs out.</div><div id="duoNumberHistory" class="duo-number-history"></div></div>`
+            ? `<input id="duoNumericAnswer" type="number" min="1" max="1000" placeholder="Enter your number" ${myAnswer?"disabled":""} style="width:100%;padding:14px;border-radius:12px;background:#101020;color:white;border:1px solid var(--border)"><button class="duo-answer-option" onclick="submitDuoAnswer(-1)" ${myAnswer?"disabled":""}>GUESS NUMBER</button>`
             : optionHTML}
         </div>
 
@@ -2429,63 +2497,11 @@ function renderDuoGame(room){
           ${answeredCount}/2 players answered
         </div>
       </div>
-
-      <section class="duo-chat-panel" aria-label="Private room text chat">
-        <div class="duo-chat-heading"><strong>💬 Match chat</strong><span>Room players only</span></div>
-        <div id="duoChatMessages" class="duo-chat-messages" aria-live="polite"></div>
-        <div class="duo-chat-compose"><input id="duoChatInput" maxlength="240" placeholder="Write a short message…" autocomplete="off"><button type="button" onclick="sendDuoChatMessage()">Send</button></div>
-        <small class="muted">Keep messages respectful. Do not share personal contact details.</small>
-      </section>
     </div>
   `;
 
-  renderDuoChat(room);
-  if(question.inputType==="number"){
-    const history=document.getElementById("duoNumberHistory");
-    const target=Number(question.answer);
-    if(history){
-      history.innerHTML=players.map(player=>{
-        const entry=answers[player.uid]||{};
-        const guesses=Array.isArray(entry.guesses)?entry.guesses:(entry.value!==undefined?[{value:entry.value}]:[]);
-        return `<div class="duo-number-player"><strong>${duoEscape(player.name)}</strong><div>${guesses.map(g=>{const n=Number(g.value);const hint=n===target?'✓ Correct':n<target?'Higher ↑':'Lower ↓';return `<span class="duo-number-chip">${n} · ${hint}</span>`;}).join(' ')||'<span class="muted">No guesses yet</span>'}</div></div>`;
-      }).join('');
-    }
-    const input=document.getElementById("duoNumericAnswer");
-    if(input) input.max=String(Number(question.max || question.rangeMax || 1000));
-  }
   duoStartTimer(room);
 }
-
-function renderDuoChat(room){
-  const box=document.getElementById("duoChatMessages");
-  if(!box) return;
-  const players=duoPlayers(room);
-  const names=Object.fromEntries(players.map(p=>[p.uid,p.name]));
-  const messages=Object.values(room.chat||{}).sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0)).slice(-20);
-  box.innerHTML=messages.map(m=>`<div class="duo-chat-message"><strong>${duoEscape(names[m.uid]||m.name||"Player")}</strong><span>${duoEscape(m.text||"")}</span></div>`).join("") || '<p class="muted">No messages yet. Say hello!</p>';
-  box.scrollTop=box.scrollHeight;
-}
-
-window.sendDuoChatMessage=async function(){
-  const room=window.getCurrentRoom();
-  const user=window.getCurrentUser();
-  const input=document.getElementById("duoChatInput");
-  const text=String(input?.value||"").trim();
-  if(!room||!user||!text) return;
-  if(text.length>240) return;
-  if(!duoPlayers(room).some(p=>p.uid===user.uid)) return;
-  // Avoid sharing contact details in this in-game chat.
-  if(/(?:https?:\/\/|www\.|@\w+|\+?\d[\d\s().-]{7,})/i.test(text)){
-    alert("For safety, links, contact details and phone numbers are not allowed in match chat.");
-    return;
-  }
-  try{
-    const api=window.firebaseDuo;
-    const messageRef=api.push(api.ref(api.db,`rooms/${room.code}/chat`));
-    await api.set(messageRef,{uid:user.uid,name:window.getDuoPlayerName()||"Player",text,createdAt:Date.now()});
-    input.value="";
-  }catch(error){console.error(error);alert("Message could not be sent. Please try again.");}
-};
 
 /* ---------- SYNCHRONIZED TIMER ---------- */
 
@@ -2527,71 +2543,75 @@ function duoStartTimer(room){
 
 async function submitDuoAnswer(optionIndex){
   if(duoSubmitting) return;
+
   const room=window.getCurrentRoom();
   const user=window.getCurrentUser();
+
   if(!room || !user || room.status!=="playing") return;
+
   const round=room.round;
   const question=duoCurrentQuestion(room);
-  if(!question) return;
-  const api=window.firebaseDuo;
-  if(!api) return;
 
-  // Number Hunt is a repeated-guess race, not a one-answer question.
-  if(question.inputType==="number"){
-    const input=document.getElementById("duoNumericAnswer");
-    const value=Number(input?.value);
-    const max=Number(question.max || question.rangeMax || 1000);
-    if(!Number.isInteger(value) || value<0 || value>max){
-      const status=document.getElementById("duoAnswerStatus");
-      if(status) status.textContent=`Enter a whole number from 0 to ${max}.`;
-      return;
-    }
-    const target=Number(question.answer);
-    const elapsedMs=Math.max(0,Date.now()-Number(room.roundStartedAt||Date.now()));
-    duoSubmitting=true;
-    try{
-      const answerRef=api.ref(api.db,`rooms/${room.code}/answers/${round}/${user.uid}`);
-      await api.runTransaction(answerRef,current=>{
-        const existing=current||{};
-        if(existing.correct===true) return existing;
-        const guesses=Array.isArray(existing.guesses)?existing.guesses.slice():[];
-        guesses.push({value,elapsedMs,submittedAt:Date.now()});
-        return {value,guesses,correct:value===target,elapsedMs,submittedAt:Date.now(),stake:10};
-      });
-      if(input) input.value="";
-      if(input) input.focus();
-      const status=document.getElementById("duoAnswerStatus");
-      if(status) status.textContent=value===target?"Exact number! You win this round.":(value<target?"Higher! Try a larger number.":"Lower! Try a smaller number.");
-    }catch(error){
-      console.error(error);
-      alert("Your guess could not be submitted. Please try again.");
-    }finally{duoSubmitting=false;}
+  if(!question) return;
+
+  if(room.answers?.[round]?.[user.uid]){
     return;
   }
 
-  if(room.answers?.[round]?.[user.uid]) return;
-  const options=Array.isArray(question.options)?question.options:[];
-  const value=options[optionIndex];
+  const options=Array.isArray(question.options)
+    ? question.options
+    : [];
+
+  const value=question.inputType==="number"
+    ? String(document.getElementById("duoNumericAnswer")?.value || "").trim()
+    : options[optionIndex];
+
   if(value===undefined || value==="") return;
+
   const stakeElement=document.getElementById("duoStake");
-  const stake=Number(stakeElement?.value||10);
-  const elapsedMs=Math.max(0,Date.now()-Number(room.roundStartedAt||Date.now()));
-  const answerData={value,correct:duoCorrect(question,value),elapsedMs,submittedAt:Date.now(),stake};
+  const stake=Number(stakeElement?.value || 10);
+
+  const elapsedMs=Math.max(
+    0,
+    Date.now()-Number(room.roundStartedAt || Date.now())
+  );
+
+  const answerData={
+    value,
+    correct:duoCorrect(question,value),
+    elapsedMs,
+    submittedAt:Date.now(),
+    stake
+  };
+
   duoSubmitting=true;
+
   try{
-    await api.set(api.ref(api.db,`rooms/${room.code}/answers/${round}/${user.uid}`),answerData);
+    const api=window.firebaseDuo;
+
+    await api.set(
+      api.ref(
+        api.db,
+        `rooms/${room.code}/answers/${round}/${user.uid}`
+      ),
+      answerData
+    );
+
     const status=document.getElementById("duoAnswerStatus");
-    if(status) status.textContent="Answer submitted! Waiting for the other player...";
-  }catch(error){console.error(error);alert("Your answer could not be submitted. Try again.");}
-  finally{duoSubmitting=false;}
+
+    if(status){
+      status.textContent="Answer submitted! Waiting for the other player...";
+    }
+
+  }catch(error){
+    console.error(error);
+    alert("Your answer could not be submitted. Try again.");
+  }finally{
+    duoSubmitting=false;
+  }
 }
 
 /* ---------- ROUND RESOLUTION ---------- */
-
-function questionForRoundIsNumber(room,roundNumber){
-  const q=room.questions?.[roundNumber];
-  return q?.inputType==="number" || q?.type==="number";
-}
 
 async function resolveDuoRound(code,roundNumber){
   if(!window.getDuoIsHost()) return;
@@ -2618,8 +2638,7 @@ async function resolveDuoRound(code,roundNumber){
     // First correct answer wins the round instantly; otherwise wait for all answers or timeout.
     const elapsed=(Date.now()-Number(room.roundStartedAt || Date.now()))/1000;
     const firstCorrect=Object.values(answers).some(answer=>answer && answer.correct===true);
-    const isNumberHunt=Boolean(questionForRoundIsNumber(room,roundNumber));
-    if(!firstCorrect && elapsed<Number(room.seconds) && (isNumberHunt || Object.keys(answers).length<players.length)){
+    if(!firstCorrect && Object.keys(answers).length<players.length && elapsed<Number(room.seconds)){
       return;
     }
 
@@ -2645,33 +2664,6 @@ async function resolveDuoRound(code,roundNumber){
     const lives={...(room.lives || {})};
 
     const roundDetails={};
-
-    if(question.inputType==="number"){
-      const target=Number(question.answer);
-      const exact=players.filter(p=>answers[p.uid]?.correct===true)
-        .sort((a,b)=>Number(answers[a.uid].elapsedMs||0)-Number(answers[b.uid].elapsedMs||0));
-      let winners=[];
-      if(exact.length){
-        const fastestTime=Number(answers[exact[0].uid].elapsedMs||0);
-        winners=exact.filter(p=>Number(answers[p.uid].elapsedMs||0)===fastestTime);
-      }else if(elapsed>=Number(room.seconds)){
-        let best=Infinity;
-        players.forEach(p=>{
-          const guesses=Array.isArray(answers[p.uid]?.guesses)?answers[p.uid].guesses:[];
-          guesses.forEach(g=>{const d=Math.abs(Number(g.value)-target);if(d<best){best=d;winners=[p];}else if(d===best && !winners.some(w=>w.uid===p.uid)){winners.push(p);}});
-        });
-      }
-      players.forEach(p=>{roundDetails[p.uid]={answered:Boolean(answers[p.uid]),correct:winners.some(w=>w.uid===p.uid),value:answers[p.uid]?.value??null,elapsedMs:answers[p.uid]?.elapsedMs??null,points:0,guesses:answers[p.uid]?.guesses||[]};});
-      winners.forEach(p=>{scores[p.uid]=(scores[p.uid]||0)+10;roundDetails[p.uid].points=10;});
-      const nextRound=roundNumber+1;
-      const finished=nextRound>=room.questions.length;
-      await api.update(api.roomRef(code),{
-        scores,streaks,lives,roundResult:{round:roundNumber,question:question.question||"Number Hunt",answer:String(target),details:roundDetails,winners:winners.map(p=>p.uid),reason:exact.length?"exact":"closest"},
-        status:finished?"finished":"playing",round:finished?roundNumber:nextRound,
-        roundStartedAt:finished?room.roundStartedAt:Date.now(),answers:{},resolved:{},finishedAt:finished?Date.now():null
-      });
-      return;
-    }
 
     players.forEach(player=>{
       const answer=answers[player.uid];
@@ -3507,13 +3499,13 @@ window.addEventListener("beforeunload",()=>{
  EMOJI.forEach(r=>pushArcadeQ('Emoji Detective',`Decode this emoji clue: ${r[0]}`,r[1],r[2]));
  PICTURES.forEach(r=>pushArcadeQ('Picture Detective',`${r[1]} ${r[0]}`,r[2],r[3]));
  WORDS.forEach(word=>{const scrambled=word.toUpperCase().split('').sort(()=>Math.random()-.5).join('');pushArcadeQ('Word Master',`Unscramble these letters: ${scrambled}`,word.toUpperCase(),shuffle(WORDS.filter(w=>w!==word).map(w=>w.toUpperCase())).slice(0,3));});
- for(let i=0;i<200;i++){const max=[50,100,500,1000][i%4],target=Math.floor(Math.random()*(max+1));window.DC_ARCADE_QUESTION_BANK.push({id:'arcade_number_'+i,pack:'Arcade · Number Hunt',question:`Number Hunt: guess the secret number from 0 to ${max}. Your opponent is guessing too — be the first to enter the exact number.`,options:[],answer:String(target),max,inputType:'number',explanation:`The secret number was ${target}.`,family:'arcade_number_'+i,type:'number'});}
+ for(let i=0;i<200;i++){const max=[50,100,500,1000][i%4],target=1+Math.floor(Math.random()*max);window.DC_ARCADE_QUESTION_BANK.push({id:'arcade_number_'+i,pack:'Arcade · Number Hunt',question:`Number Hunt: guess the secret number from 1 to ${max}. Your opponent is guessing too — be the first to enter the exact number.`,options:[],answer:String(target),inputType:'number',explanation:`The secret number was ${target}.`,family:'arcade_number_'+i,type:'number'});}
  window.DC_ARCADE_QUESTION_COUNT=window.DC_ARCADE_QUESTION_BANK.length;
  const MODE_NAMES={number:'Number Hunt',word:'Word Master',animals:'Animal Kingdom',geography:'Geography Battle',knowledge:'Knowledge Arena',memory:'Memory Rush',logic:'Logic Master',emoji:'Emoji Detective',picture:'Picture Detective',quickmath:'Quick Math',truefalse:'True or False',oddone:'Odd One Out',typing:'Typing Sprint',pattern:'Pattern Rush'};
  function updateProfile(){ $('arcadeXP').textContent=profile.xp;$('arcadeRank').textContent=rank();$('arcadeBestStreak').textContent=profile.bestStreak+' 🔥';const rows=Object.entries(profile.records).sort((a,b)=>b[1]-a[1]);$('arcadeLeaderboard').innerHTML=rows.length?rows.map(([k,v],i)=>`<div class="score-row" style="padding:9px 0;border-bottom:1px solid var(--border)"><span style="flex:1">${i+1}. ${MODE_NAMES[k]||k}</span><strong>${v} pts</strong></div>`).join(''):'Play a challenge to create your first record.'; }
  window.openArcade=()=>{showScreen('arcadeScreen');updateProfile();};
  function makeRound(mode,diff){
-  if(mode==='number'){let max=diff==='easy'?50:diff==='medium'?100:diff==='hard'?500:1000;return {kind:'number',target:1+Math.floor(Math.random()*max),max,tries:0,limit:Infinity};}
+  if(mode==='number'){let max=diff==='easy'?50:diff==='medium'?100:diff==='hard'?500:1000;return {kind:'number',target:1+Math.floor(Math.random()*max),max,tries:0,limit:diff==='easy'?8:diff==='medium'?7:diff==='hard'?9:10};}
   if(mode==='word'){let word=pick(WORDS).toUpperCase(),scr=word.split('').sort(()=>Math.random()-.5).join('');if(scr===word)scr=word.split('').reverse().join('');return {kind:'text',answer:word,question:'Unscramble the letters to find the hidden word:',visual:scr.split('').join(' · '),hint:`${word.length} letters`,caseInsensitive:true};}
   if(mode==='animals'){let a=pick(ANIMALS);return {kind:'mcq',question:a[1],visual:a[2],answer:a[0],options:shuffle([a[0],...shuffle(ANIMALS.filter(x=>x[0]!==a[0]).map(x=>x[0])).slice(0,3)]),label:'ANIMAL CLUE'};}
   if(mode==='geography'||mode==='knowledge'||mode==='logic'){let row=pick(mode==='geography'?GEO:mode==='knowledge'?KNOW:LOGIC);return {kind:'mcq',question:row[0],answer:row[1],options:shuffle([row[1],...row[2]]),label:MODE_NAMES[mode].toUpperCase()};}
@@ -3529,13 +3521,13 @@ window.addEventListener("beforeunload",()=>{
  window.startArcadeGame=()=>{const mode=document.querySelector('input[name="arcadeMode"]:checked')?.value||'number';start(mode,$('arcadeDifficulty').value,Number($('arcadeRounds').value));};
  window.startDailyArcade=()=>{const d=new Date();const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();const modes=Object.keys(MODE_NAMES);start(modes[seed%modes.length],'hard',5,true);};
  function render(){clearInterval(tick);if(state.index>=state.count){finish();return;}state.round=makeRound(state.mode,state.diff);state.answered=false;state.remaining=state.mode==='number'?45:30;selected=null;$('arcadeGameTag').textContent=MODE_NAMES[state.mode].toUpperCase();$('arcadeRoundTitle').textContent=`Round ${state.index+1} / ${state.count}`;$('arcadeTimer').textContent=state.remaining+'s';$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeLevel').textContent=state.diff[0].toUpperCase()+state.diff.slice(1);$('arcadeProgress').style.width=(state.index/state.count*100)+'%';$('arcadePrompt').textContent=state.round.question|| (state.mode==='number'?'Guess the secret number!':'');$('arcadeVisual').textContent=state.round.visual||'';$('arcadeOptions').innerHTML='';$('arcadeInputArea').innerHTML='';$('arcadeFeedback').className='feedback';$('arcadeFeedback').textContent='';$('arcadeSubmit').classList.remove('hidden');$('arcadeNext').classList.add('hidden');
-  if(state.round.kind==='number'){$('arcadePrompt').textContent=`Guess the secret number between 1 and ${state.round.max}.`; $('arcadeVisual').textContent='🔢';$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" type="number" min="1" max="${state.round.max}" placeholder="Enter a number"><p class="arcade-hint" id="numberHint">Unlimited guesses until the timer ends. Every guess gives you a clue.</p>`;$('arcadeSubmit').textContent='GUESS';}
+  if(state.round.kind==='number'){$('arcadePrompt').textContent=`Guess the secret number between 1 and ${state.round.max}.`; $('arcadeVisual').textContent='🔢';$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" type="number" min="1" max="${state.round.max}" placeholder="Enter a number"><p class="arcade-hint" id="numberHint">You have ${state.round.limit} attempts. Every guess gives you a clue.</p>`;$('arcadeSubmit').textContent='GUESS';}
   else if(state.round.kind==='text'){$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Type your answer"><p class="arcade-hint">${state.round.hint}</p>`;$('arcadeSubmit').textContent='SUBMIT';}
   else if(state.round.kind==='memory'){$('arcadeVisual').innerHTML=`<div class="arcade-memory">${state.round.sequence.map(x=>`<span>${x}</span>`).join('')}</div>`;$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Repeat the symbols separated by spaces"><p class="arcade-hint">Look carefully. The sequence will disappear when you submit.</p>`;$('arcadeSubmit').textContent='SUBMIT SEQUENCE';}
   else {state.round.options.forEach((o,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=()=>{if(state.answered)return;selected=o;document.querySelectorAll('#arcadeOptions .answer').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};$('arcadeOptions').appendChild(b);});$('arcadeSubmit').textContent='LOCK ANSWER';}
   tick=setInterval(()=>{if(!state||state.answered)return;state.remaining--; $('arcadeTimer').textContent=state.remaining+'s';if(state.remaining<=0)resolve(false,'Time is up!');},1000);
  }
- window.submitArcadeAnswer=()=>{if(!state||state.answered)return;let r=state.round;if(r.kind==='number'){let n=Number($('arcadeAnswerInput')?.value);if(!Number.isFinite(n)||n<1||n>r.max){$('numberHint').textContent=`Enter a number from 1 to ${r.max}.`;return;}r.tries++;if(n===r.target){resolve(true,`Correct! The number was ${r.target}.`);return;}$('numberHint').textContent=`${n<r.target?'Higher ⬆️':'Lower ⬇️'} — Keep guessing before time runs out.`;$('arcadeAnswerInput').value='';$('arcadeAnswerInput').focus();return;}
+ window.submitArcadeAnswer=()=>{if(!state||state.answered)return;let r=state.round;if(r.kind==='number'){let n=Number($('arcadeAnswerInput')?.value);if(!Number.isFinite(n)||n<1||n>r.max){$('numberHint').textContent=`Enter a number from 1 to ${r.max}.`;return;}r.tries++;if(n===r.target){resolve(true,`Correct! The number was ${r.target}.`);return;}if(r.tries>=r.limit){resolve(false,`No attempts left. The number was ${r.target}.`);return;}$('numberHint').textContent=`${n<r.target?'Higher ⬆️':'Lower ⬇️'} — ${r.limit-r.tries} attempts left.`;$('arcadeAnswerInput').value='';$('arcadeAnswerInput').focus();return;}
   let value=r.kind==='mcq'?selected:$('arcadeAnswerInput')?.value?.trim();if(!value){$('arcadeFeedback').className='feedback show bad';$('arcadeFeedback').textContent='Choose or enter an answer first.';return;}let correct=r.kind==='mcq'?value===r.answer:(r.caseInsensitive?value.toUpperCase().replace(/\s+/g,'')===r.answer.replace(/\s+/g,''):value.replace(/\s+/g,' ').trim()===r.answer);resolve(correct,correct?'Correct!':`Not quite. The answer was ${r.answer}.`);
  };
  function resolve(ok,msg){if(!state||state.answered)return;state.answered=true;clearInterval(tick);let r=state.round;if(ok){state.correct++;state.streak++;let base=state.diff==='easy'?10:state.diff==='medium'?15:state.diff==='hard'?22:30;let speed=Math.max(0,Math.floor(state.remaining/5));state.score+=base+speed+Math.min(state.streak*2,20);}else state.streak=0;profile.bestStreak=Math.max(profile.bestStreak,state.streak);$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeFeedback').className='feedback show '+(ok?'good':'bad');$('arcadeFeedback').textContent=msg;if(r.kind==='number'||r.kind==='text'||r.kind==='memory'){$('arcadeSubmit').classList.add('hidden');}else{document.querySelectorAll('#arcadeOptions .answer').forEach(b=>{b.disabled=true;if(b.textContent.slice(3)===r.answer)b.classList.add('correct');else if(b.textContent.slice(3)===selected&&!ok)b.classList.add('wrong');});$('arcadeSubmit').classList.add('hidden');}$('arcadeNext').classList.remove('hidden');$('arcadeProgress').style.width=((state.index+1)/state.count*100)+'%';}
@@ -3546,6 +3538,6 @@ window.addEventListener("beforeunload",()=>{
 })();
 </script>
 
-<!-- UPDATE NOTES: Number Hunt now supports repeated guesses, Higher/Lower hints, instant exact-number win, and closest-guess timeout scoring.  +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
+<!-- UPDATE NOTES: +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
 </body>
 </html>
