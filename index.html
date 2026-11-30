@@ -3,17 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101020">
 <title>DUO CHALLENGE — Arcade Update 2026</title>
 <style>
 :root {
-  --bg:#071326;
-  --panel:#0d1e35;
-  --panel2:#142844;
-  --purple:#3679e8;
-  --cyan:#32cbd0;
-  --pink:#ff684f;
+  --bg:#101020;
+  --panel:#1b1b31;
+  --panel2:#24243e;
+  --purple:#9575ff;
+  --cyan:#42d9d0;
+  --pink:#ff6fae;
   --text:#f5f4ff;
   --muted:#a6a4bf;
   --green:#4bd69a;
@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:radial-gradient(circle at top,#142b4b 0,#071326 58%);
+  background:radial-gradient(circle at top,#27204b 0,#101020 50%);
   color:var(--text);
   font-family:Inter,Arial,sans-serif;
   min-height:100vh;
@@ -379,23 +379,6 @@ footer{color:#7788a2;padding:34px 20px;letter-spacing:.04em}
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-</style>
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#071326"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>
-#dcChatFab,#dcMusicFab{position:fixed;right:18px;z-index:9998;border:1px solid #6be4ff88;color:white;border-radius:50%;width:58px;height:58px;font-size:23px;background:linear-gradient(135deg,#1649a8,#6b36c8 60%,#12b8c5);box-shadow:0 8px 28px #0008;cursor:pointer}#dcChatFab{bottom:22px}#dcMusicFab{bottom:90px;background:linear-gradient(135deg,#172e5c,#a12a78)}
-.dc-panel{position:fixed;z-index:9999;right:16px;bottom:160px;width:min(390px,calc(100vw - 28px));height:min(590px,70vh);background:#09172b;color:#edf5ff;border:1px solid #45668f;border-radius:18px;box-shadow:0 20px 70px #000b;display:none;overflow:hidden;font:14px system-ui}.dc-panel.open{display:flex;flex-direction:column}.dc-head{padding:14px 16px;background:linear-gradient(100deg,#12366b,#46206f);display:flex;align-items:center;justify-content:space-between;font-weight:800}.dc-head button,.dc-panel button{cursor:pointer}.dc-close{background:transparent;color:white;border:0;font-size:23px}.dc-tabs{display:flex;gap:6px;padding:9px;background:#0e203a}.dc-tabs button,.dc-action{border:1px solid #365477;background:#142b49;color:#eaf5ff;border-radius:9px;padding:8px}.dc-tabs button.active{background:#2159a2}.dc-body{padding:12px;overflow:auto;flex:1}.dc-panel input,.dc-panel select{width:100%;padding:10px;border-radius:9px;background:#10243f;border:1px solid #395777;color:white;margin:5px 0}.dc-messages{height:240px;overflow:auto;background:#061020;border:1px solid #203957;border-radius:10px;padding:8px;margin:8px 0}.dc-msg{padding:8px 10px;margin:6px 0;background:#142c4a;border-radius:10px;max-width:90%;overflow-wrap:anywhere}.dc-msg.mine{margin-left:auto;background:#214c83}.dc-muted{color:#a7bad1;font-size:12px}.dc-row{display:flex;gap:6px;align-items:center}.dc-row>*{min-width:0}.dc-row input{flex:1}.dc-track{padding:9px;background:#11243d;border-radius:9px;margin:7px 0}.dc-track button{margin-right:5px}.dc-hidden{display:none!important}
-</style>
-<style>
-html,body{touch-action:pan-x pan-y;overscroll-behavior-y:contain;-webkit-text-size-adjust:100%;}
-button,a,input,select,textarea{touch-action:manipulation;}
-input,select,textarea{font-size:16px!important;}
-.dc-panel{max-height:min(82dvh,760px);overflow:auto;-webkit-overflow-scrolling:touch;}
-.dc-body{overflow-y:auto;overscroll-behavior:contain;}
-.dc-namebar{padding:10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);}
-.dc-namebar h4{margin:0 0 7px;}
-#dcNameStatus{display:block;margin-top:5px;}
-#dcMusicPanel .dc-row{flex-wrap:wrap;}
-#dcMusicPanel .dc-action,#dcChatPanel .dc-action{min-height:40px;}
 </style>
 </head>
 <body>
@@ -3469,15 +3452,6 @@ window.addEventListener("beforeunload",()=>{
 </script>
 
 <!-- UPDATE NOTES: +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
-
-<button id="dcMusicFab" aria-label="Open music player" title="Music player">♫</button><button id="dcChatFab" aria-label="Open Messenger" title="Messenger">☏</button>
-<section id="dcChatPanel" class="dc-panel" aria-label="Messenger"><div class="dc-head"><span>DUO MESSENGER <small id="dcChatState" class="dc-muted">Connecting…</small></span><button class="dc-close" id="dcChatClose">×</button></div><div class="dc-tabs"><button class="active" data-tab="room">Room chat</button><button data-tab="friends">Friends</button><button data-tab="private">Private chat</button></div><div class="dc-body">
-<div class="dc-namebar"><h4>Your display name</h4><div class="dc-row"><input id="dcDisplayName" maxlength="20" placeholder="Choose your name (e.g. Loïc)"><button class="dc-action" id="dcSaveName">Save name</button></div><small id="dcNameStatus" class="dc-muted">Your name will appear in chats and friend requests.</small></div>
-<div id="dcRoomView"><p class="dc-muted">Chat with everyone in your current room. Join a room to activate this conversation.</p><div class="dc-messages" id="dcRoomMessages"></div><div class="dc-row"><input id="dcRoomInput" maxlength="500" placeholder="Write a room message…"><button class="dc-action" id="dcRoomSend">Send</button></div></div>
-<div id="dcFriendsView" class="dc-hidden"><p>Your friend code</p><div class="dc-row"><input id="dcMyCode" readonly><button class="dc-action" id="dcCopyCode">Copy</button></div><p class="dc-muted">Share this code so a friend can add you.</p><div class="dc-row"><input id="dcAddCode" maxlength="8" placeholder="Friend code"><button class="dc-action" id="dcAddFriend">Add</button></div><div id="dcFriendList"></div></div>
-<div id="dcPrivateView" class="dc-hidden"><p id="dcPrivateTarget" class="dc-muted">Choose a friend to start a private conversation.</p><div class="dc-messages" id="dcPrivateMessages"></div><div class="dc-row"><input id="dcPrivateInput" maxlength="500" placeholder="Private message…"><button class="dc-action" id="dcPrivateSend">Send</button></div></div>
-</div></section>
-<section id="dcMusicPanel" class="dc-panel" aria-label="Music player"><div class="dc-head"><span>DUO MUSIC PLAYER</span><button class="dc-close" id="dcMusicClose">×</button></div><div class="dc-body"><p class="dc-muted">Afro R&B · Slow Jam · Personal library (saved on this device)</p><input type="file" id="dcAudioFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple><div id="dcPlaylist"></div><div class="dc-row"><button class="dc-action" id="dcOriginalSound">Play DUO original sound</button></div><h4>Shared room playlist</h4><p id="dcNowPlaying" class="dc-muted">Join a room to listen together.</p><div id="dcSharedPlaylist"></div><div class="dc-row"><button class="dc-action" id="dcSharePlaylist">Upload & share my playlist</button><button class="dc-action" id="dcPlayShared">Play together</button><button class="dc-action" id="dcPauseShared">Pause together</button></div><audio id="dcAudio" controls style="width:100%;margin-top:12px"></audio><div class="dc-row"><button class="dc-action" id="dcPrev">⏮</button><button class="dc-action" id="dcPlay">▶ / ⏸</button><button class="dc-action" id="dcNext">⏭</button><button class="dc-action" id="dcShuffle">Shuffle: Off</button><button class="dc-action" id="dcRepeat">Repeat: Off</button></div><label>Music volume <input id="dcVolume" type="range" min="0" max="1" step="0.01" value="0.7"></label><p class="dc-muted">Your imported files are not uploaded or shared. Background playback depends on iOS/PWA restrictions. Tap Play to start audio.</p></div></section>
-<script type="module" src="messenger-music.js"></script>
+<script type="module" src="./listen-together.js"></script>
 </body>
 </html>
