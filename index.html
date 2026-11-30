@@ -5,18 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101020">
-<meta name="description" content="DUO CHALLENGE — Learn together. Compete together.">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>DUO CHALLENGE — Arcade Update 2026</title>
 <style>
 :root {
-  --bg:#101020;
-  --panel:#1b1b31;
-  --panel2:#24243e;
-  --purple:#9575ff;
-  --cyan:#42d9d0;
-  --pink:#ff6fae;
+  --bg:#071326;
+  --panel:#0d1e35;
+  --panel2:#142844;
+  --purple:#3679e8;
+  --cyan:#32cbd0;
+  --pink:#ff684f;
   --text:#f5f4ff;
   --muted:#a6a4bf;
   --green:#4bd69a;
@@ -26,7 +23,7 @@
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:radial-gradient(circle at top,#27204b 0,#101020 50%);
+  background:radial-gradient(circle at top,#142b4b 0,#071326 58%);
   color:var(--text);
   font-family:Inter,Arial,sans-serif;
   min-height:100vh;
@@ -382,6 +379,11 @@ footer{color:#7788a2;padding:34px 20px;letter-spacing:.04em}
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#071326"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+#dcChatFab,#dcMusicFab{position:fixed;right:18px;z-index:9998;border:1px solid #6be4ff88;color:white;border-radius:50%;width:58px;height:58px;font-size:23px;background:linear-gradient(135deg,#1649a8,#6b36c8 60%,#12b8c5);box-shadow:0 8px 28px #0008;cursor:pointer}#dcChatFab{bottom:22px}#dcMusicFab{bottom:90px;background:linear-gradient(135deg,#172e5c,#a12a78)}
+.dc-panel{position:fixed;z-index:9999;right:16px;bottom:160px;width:min(390px,calc(100vw - 28px));height:min(590px,70vh);background:#09172b;color:#edf5ff;border:1px solid #45668f;border-radius:18px;box-shadow:0 20px 70px #000b;display:none;overflow:hidden;font:14px system-ui}.dc-panel.open{display:flex;flex-direction:column}.dc-head{padding:14px 16px;background:linear-gradient(100deg,#12366b,#46206f);display:flex;align-items:center;justify-content:space-between;font-weight:800}.dc-head button,.dc-panel button{cursor:pointer}.dc-close{background:transparent;color:white;border:0;font-size:23px}.dc-tabs{display:flex;gap:6px;padding:9px;background:#0e203a}.dc-tabs button,.dc-action{border:1px solid #365477;background:#142b49;color:#eaf5ff;border-radius:9px;padding:8px}.dc-tabs button.active{background:#2159a2}.dc-body{padding:12px;overflow:auto;flex:1}.dc-panel input,.dc-panel select{width:100%;padding:10px;border-radius:9px;background:#10243f;border:1px solid #395777;color:white;margin:5px 0}.dc-messages{height:240px;overflow:auto;background:#061020;border:1px solid #203957;border-radius:10px;padding:8px;margin:8px 0}.dc-msg{padding:8px 10px;margin:6px 0;background:#142c4a;border-radius:10px;max-width:90%;overflow-wrap:anywhere}.dc-msg.mine{margin-left:auto;background:#214c83}.dc-muted{color:#a7bad1;font-size:12px}.dc-row{display:flex;gap:6px;align-items:center}.dc-row>*{min-width:0}.dc-row input{flex:1}.dc-track{padding:9px;background:#11243d;border-radius:9px;margin:7px 0}.dc-track button{margin-right:5px}.dc-hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -1619,82 +1621,38 @@ function setConnectionStatus(message, color) {
 /* ---------- ANONYMOUS AUTHENTICATION ---------- */
 
 let authReadyResolve;
-let authReadySettled=false;
-let databaseConnected=false;
 
 const authReady = new Promise(resolve=>{
-  authReadyResolve=user=>{
-    if(authReadySettled) return;
-    authReadySettled=true;
-    resolve(user);
-  };
+  authReadyResolve=resolve;
 });
-
-function refreshConnectionStatus(){
-  if(!navigator.onLine){
-    setConnectionStatus("● Offline", "var(--red)");
-  } else if(!currentUser){
-    setConnectionStatus("● Signing in...", "var(--cyan)");
-  } else if(databaseConnected){
-    setConnectionStatus("● Online", "var(--green)");
-  } else {
-    setConnectionStatus("● Reconnecting...", "var(--cyan)");
-  }
-}
-
-window.addEventListener("online",refreshConnectionStatus);
-window.addEventListener("offline",refreshConnectionStatus);
 
 onAuthStateChanged(auth,async user=>{
   if(user){
     currentUser=user;
-    refreshConnectionStatus();
+    setConnectionStatus("● Online", "var(--green)");
     authReadyResolve(user);
   } else {
-    currentUser=null;
-    refreshConnectionStatus();
     try {
       await signInAnonymously(auth);
     } catch(error) {
-      console.error("Firebase anonymous sign-in failed:",error);
-      setConnectionStatus("● Sign-in failed", "var(--red)");
+      console.error(error);
+      setConnectionStatus("● Connection error", "var(--red)");
       authReadyResolve(null);
     }
   }
-},error=>{
-  console.error("Firebase auth listener failed:",error);
-  setConnectionStatus("● Authentication error", "var(--red)");
-  authReadyResolve(null);
-});
-
-// Firebase's special connection node confirms database reachability separately
-// from successful authentication.
-onValue(ref(db,".info/connected"),snapshot=>{
-  databaseConnected=snapshot.val()===true;
-  refreshConnectionStatus();
-},error=>{
-  console.error("Firebase connection monitor failed:",error);
-  databaseConnected=false;
-  refreshConnectionStatus();
 });
 
 async function requireOnline() {
-  if(currentUser && databaseConnected) return currentUser;
-  if(!navigator.onLine) throw new Error("You appear to be offline. Reconnect and try again.");
+  if(currentUser) return currentUser;
 
   setConnectionStatus("● Connecting...", "var(--cyan)");
-  const user=await Promise.race([
-    authReady,
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error("Connection timed out. Check your internet connection and Firebase settings.")),12000))
-  ]);
-  if(!user) throw new Error("Unable to sign in to the online service. Check that Anonymous Authentication is enabled in Firebase.");
 
-  // Wait briefly for the Realtime Database connection, not just authentication.
-  const deadline=Date.now()+10000;
-  while(!databaseConnected && Date.now()<deadline){
-    await new Promise(resolve=>setTimeout(resolve,200));
+  const user=await authReady;
+
+  if(!user){
+    throw new Error("Unable to connect to the online service.");
   }
-  if(!databaseConnected) throw new Error("Signed in, but the game database is unreachable. Check Firebase Realtime Database rules and network access.");
+
   return user;
 }
 
@@ -1783,6 +1741,18 @@ async function createRoom() {
     duoPlayerName=name.trim().slice(0,18);
     duoIsHost=true;
 
+    let code=makeCode();
+    let attempts=0;
+
+    while(attempts<5){
+      const snapshot=await get(roomRef(code));
+
+      if(!snapshot.exists()) break;
+
+      code=makeCode();
+      attempts++;
+    }
+
     const roomData={
       code,
       host:user.uid,
@@ -1812,19 +1782,7 @@ async function createRoom() {
       }
     };
 
-    // Atomically claim a room code. A read-then-write check can overwrite a
-    // room if two hosts generate the same code at nearly the same time.
-    let code=null;
-    for(let attempt=0;attempt<12;attempt++){
-      const candidate=makeCode();
-      const candidateRoomData={...roomData,code:candidate};
-      const claim=await runTransaction(roomRef(candidate),existing=>{
-        if(existing!==null) return;
-        return candidateRoomData;
-      },{applyLocally:false});
-      if(claim.committed){ code=candidate; break; }
-    }
-    if(!code) throw new Error("Could not reserve a unique room code. Please try again.");
+    await set(roomRef(code),roomData);
 
     currentRoomCode=code;
 
@@ -1857,30 +1815,40 @@ async function joinRoom() {
       return;
     }
 
-    duoPlayerName=name.slice(0,18);
-    let joinReason="";
-    let joinedName=duoPlayerName;
-    const joinResult=await runTransaction(roomRef(code),room=>{
-      if(!room){ joinReason="This room does not exist."; return; }
-      if(room.status!=="waiting"){ joinReason="This challenge has already started."; return; }
-      room.players=room.players||{};
-      if(room.players[user.uid]){
-        joinedName=room.players[user.uid].name||duoPlayerName;
-        return room;
-      }
-      const maxPlayers=Math.min(8,Math.max(2,Number(room.maxPlayers)||2));
-      if(Object.keys(room.players).length>=maxPlayers){ joinReason="This room is full."; return; }
-      room.players[user.uid]={name:duoPlayerName,joinedAt:Date.now(),ready:true};
-      return room;
-    },{applyLocally:false});
+    const snapshot=await get(roomRef(code));
 
-    if(!joinResult.committed){
-      alert(joinReason||"Could not join this room. It may have changed; please try again.");
+    if(!snapshot.exists()){
+      alert("This room does not exist.");
       return;
     }
-    const joinedRoom=joinResult.snapshot.val();
-    duoPlayerName=joinedName;
-    duoIsHost=joinedRoom.host===user.uid;
+
+    const room=snapshot.val();
+
+    if(room.status!=="waiting"){
+      alert("This challenge has already started.");
+      return;
+    }
+
+    const players=room.players || {};
+
+    if(players[user.uid]){
+      duoPlayerName=players[user.uid].name;
+      duoIsHost=room.host===user.uid;
+    } else {
+      if(Object.keys(players).length>=Number(room.maxPlayers || 2)){
+        alert("This room is full.");
+        return;
+      }
+
+      duoPlayerName=name.slice(0,18);
+      duoIsHost=false;
+
+      await set(playerRef(code,user.uid),{
+        name:duoPlayerName,
+        joinedAt:Date.now(),
+        ready:true
+      });
+    }
 
     currentRoomCode=code;
     listenRoom(code);
@@ -1926,11 +1894,6 @@ function listenRoom(code) {
         window.showDuoResults(currentRoom);
       }
     }
-  },error=>{
-    console.error("Room listener failed:",error);
-    setConnectionStatus("● Room sync error", "var(--red)");
-    const message=document.getElementById("lobbyMessage");
-    if(message) message.textContent="Connection to this room was interrupted. Check your internet connection.";
   });
 }
 
@@ -3494,10 +3457,14 @@ window.addEventListener("beforeunload",()=>{
 </script>
 
 <!-- UPDATE NOTES: +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
-<script>
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support unavailable:",error)));
-}
-</script>
+
+<button id="dcMusicFab" aria-label="Open music player" title="Music player">♫</button><button id="dcChatFab" aria-label="Open Messenger" title="Messenger">☏</button>
+<section id="dcChatPanel" class="dc-panel" aria-label="Messenger"><div class="dc-head"><span>DUO MESSENGER <small id="dcChatState" class="dc-muted">Connecting…</small></span><button class="dc-close" id="dcChatClose">×</button></div><div class="dc-tabs"><button class="active" data-tab="room">Room chat</button><button data-tab="friends">Friends</button><button data-tab="private">Private chat</button></div><div class="dc-body">
+<div id="dcRoomView"><p class="dc-muted">Chat with everyone in your current room. Join a room to activate this conversation.</p><div class="dc-messages" id="dcRoomMessages"></div><div class="dc-row"><input id="dcRoomInput" maxlength="500" placeholder="Write a room message…"><button class="dc-action" id="dcRoomSend">Send</button></div></div>
+<div id="dcFriendsView" class="dc-hidden"><p>Your friend code</p><div class="dc-row"><input id="dcMyCode" readonly><button class="dc-action" id="dcCopyCode">Copy</button></div><p class="dc-muted">Share this code so a friend can add you.</p><div class="dc-row"><input id="dcAddCode" maxlength="8" placeholder="Friend code"><button class="dc-action" id="dcAddFriend">Add</button></div><div id="dcFriendList"></div></div>
+<div id="dcPrivateView" class="dc-hidden"><p id="dcPrivateTarget" class="dc-muted">Choose a friend to start a private conversation.</p><div class="dc-messages" id="dcPrivateMessages"></div><div class="dc-row"><input id="dcPrivateInput" maxlength="500" placeholder="Private message…"><button class="dc-action" id="dcPrivateSend">Send</button></div></div>
+</div></section>
+<section id="dcMusicPanel" class="dc-panel" aria-label="Music player"><div class="dc-head"><span>DUO MUSIC PLAYER</span><button class="dc-close" id="dcMusicClose">×</button></div><div class="dc-body"><p class="dc-muted">Afro R&B · Slow Jam · Personal library (stored locally on this device)</p><input type="file" id="dcAudioFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple><div id="dcPlaylist"></div><audio id="dcAudio" controls style="width:100%;margin-top:12px"></audio><div class="dc-row"><button class="dc-action" id="dcPrev">⏮</button><button class="dc-action" id="dcPlay">▶ / ⏸</button><button class="dc-action" id="dcNext">⏭</button><button class="dc-action" id="dcShuffle">Shuffle: Off</button><button class="dc-action" id="dcRepeat">Repeat: Off</button></div><label>Music volume <input id="dcVolume" type="range" min="0" max="1" step="0.01" value="0.7"></label><p class="dc-muted">Your imported files are not uploaded or shared. Background playback depends on iOS/PWA restrictions. Tap Play to start audio.</p></div></section>
+<script type="module" src="messenger-music.js"></script>
 </body>
 </html>

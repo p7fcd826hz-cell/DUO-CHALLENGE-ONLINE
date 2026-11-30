@@ -1,19 +1,9 @@
-DUO CHALLENGE — REPAIRED BUILD
+DUO CHALLENGE — COMPLETE REBUILD PACKAGE
 
-Upload every file in this folder to the ROOT of your GitHub Pages repository.
+Included: original DUO game screens and mini-games, Firebase room system (up to 8 seats as configured in the original UI), integrated Messenger panel (room chat, friend codes, friend add/request, private chat), local personal music player/import, new icon, PWA manifest and service worker.
 
-Included: index.html, manifest.json, sw.js, icon-192.png, icon-512.png, apple-touch-icon.png.
+IMPORTANT: Messenger uses Firebase Realtime Database paths duoProfiles, duoFriendCodes, duoConversations and rooms/{code}/chat/messages. Firebase Authentication must allow Anonymous sign-in. Database rules must permit authenticated users only the intended paths; do not use unrestricted public read/write rules. The chat module cannot be confirmed live until the database rules are deployed and tested with two accounts.
 
-Repairs in this build:
-- Firebase authentication errors are reported clearly and connection attempts time out instead of hanging forever.
-- The UI distinguishes successful sign-in from an actual Realtime Database connection.
-- Room codes are claimed atomically to avoid overwriting an existing room on a collision.
-- Joining a room uses an atomic transaction so simultaneous joins cannot exceed the configured room capacity.
-- Room-listener errors are surfaced in the interface.
-- Added PWA manifest, iPhone touch icon and a same-origin offline shell service worker.
+Music: personal files are loaded locally using browser object URLs and are not uploaded. No commercial/royalty-free song catalog is bundled; use music you own or are licensed to use. iOS background playback/autoplay is browser-controlled and not guaranteed.
 
-Important limitations:
-- Live Firebase multiplayer was NOT end-to-end tested in this environment because outbound network/DNS access to GitHub Pages and Firebase was unavailable.
-- The source HTML does not contain the requested integrated Messenger module; it is not represented as implemented in this build.
-- This is a repaired copy of the supplied index(6).html, not a deployment to your GitHub repository.
-- Firebase Console must have Anonymous Authentication enabled and Realtime Database rules configured. Do not use unrestricted public write rules.
+Publish: upload every file in this folder to the ROOT of the existing GitHub Pages repository, replacing old files only after backing up the current repository. Keep all files at the same root level. Then open the Pages URL, refresh/update the installed PWA.

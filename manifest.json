@@ -1,12 +1,11 @@
 {
   "name": "DUO CHALLENGE",
   "short_name": "DUO CHALLENGE",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101020",
-  "theme_color": "#101020",
-  "description": "Learn together. Compete together.",
+  "background_color": "#071326",
+  "theme_color": "#071326",
   "icons": [
     {
       "src": "icon-192.png",
