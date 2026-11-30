@@ -1,27 +1,22 @@
-
 {
-  "id": "./",
   "name": "DUO CHALLENGE",
   "short_name": "DUO CHALLENGE",
-  "description": "Jeu de quiz et de défis multijoueurs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101020",
   "theme_color": "#101020",
-  "orientation": "any",
+  "description": "Learn together. Compete together.",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }

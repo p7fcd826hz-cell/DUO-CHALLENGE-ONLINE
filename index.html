@@ -5,6 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101020">
+<meta name="description" content="DUO CHALLENGE — Learn together. Compete together.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>DUO CHALLENGE — Arcade Update 2026</title>
 <style>
 :root {
@@ -378,23 +381,6 @@ footer{color:#7788a2;padding:34px 20px;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-
-
-.duo-number-history{display:grid;gap:10px;margin-top:14px;text-align:left}
-.duo-number-player{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.035)}
-.duo-number-player strong{display:block;margin-bottom:7px}
-.duo-number-chip{display:inline-block;margin:3px;padding:5px 8px;border-radius:8px;background:rgba(165,243,107,.1);font-size:12px}
-
-
-.duo-chat-panel{margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.035)}
-.duo-chat-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
-.duo-chat-heading span,.duo-chat-panel small{font-size:11px;color:var(--muted)}
-.duo-chat-messages{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
-.duo-chat-message{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere;font-size:13px}
-.duo-chat-message strong{color:var(--accent);white-space:nowrap}
-.duo-chat-compose{display:flex;gap:8px;margin-bottom:8px}
-.duo-chat-compose input{min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
-.duo-chat-compose button{padding:10px 14px;border:0;border-radius:10px;background:var(--accent);color:#101820;font-weight:800}
 
 </style>
 </head>
@@ -1064,7 +1050,7 @@ const LOGIC_QUESTIONS = [
  ["What comes next: 1, 1, 2, 3, 5, 8, ...?",["11","12","13","15"],"13","Each term is the sum of the previous two."],
  ["You have 3 apples and take away 2. How many do you have?",["1","2","3","5"],"2","You took two apples, so you have two."],
  ["Which number is different: 9, 16, 25, 30, 36?",["9","16","30","36"],"30","All the others are perfect squares."],
- ["If yesterday was Monday, what day is tomorrow?",["Tuesday","Wednesday","Thursday","Sunday"],"Wednesday","If yesterday was Monday, today is Tuesday; tomorrow is Wednesday."],
+ ["If yesterday was Monday, what day is tomorrow?",["Tuesday","Wednesday","Thursday","Sunday"],"Wednesday","Yesterday Monday means today Tuesday."],
  ["A farmer has 10 sheep. All but 3 run away. How many remain?",["3","7","10","0"],"3","All but three means three remain."],
  ["What comes next: 5, 10, 20, 40, ...?",["45","60","80","100"],"80","Each number doubles."],
  ["Which word is the odd one out?",["Triangle","Square","Circle","Cube"],"Cube","A cube is three-dimensional."],
@@ -1595,8 +1581,7 @@ import {
   update,
   onValue,
   runTransaction,
-  remove,
-  push
+  remove
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
 /* ---------- FIREBASE CONFIGURATION ---------- */
@@ -1634,38 +1619,82 @@ function setConnectionStatus(message, color) {
 /* ---------- ANONYMOUS AUTHENTICATION ---------- */
 
 let authReadyResolve;
+let authReadySettled=false;
+let databaseConnected=false;
 
 const authReady = new Promise(resolve=>{
-  authReadyResolve=resolve;
+  authReadyResolve=user=>{
+    if(authReadySettled) return;
+    authReadySettled=true;
+    resolve(user);
+  };
 });
+
+function refreshConnectionStatus(){
+  if(!navigator.onLine){
+    setConnectionStatus("● Offline", "var(--red)");
+  } else if(!currentUser){
+    setConnectionStatus("● Signing in...", "var(--cyan)");
+  } else if(databaseConnected){
+    setConnectionStatus("● Online", "var(--green)");
+  } else {
+    setConnectionStatus("● Reconnecting...", "var(--cyan)");
+  }
+}
+
+window.addEventListener("online",refreshConnectionStatus);
+window.addEventListener("offline",refreshConnectionStatus);
 
 onAuthStateChanged(auth,async user=>{
   if(user){
     currentUser=user;
-    setConnectionStatus("● Online", "var(--green)");
+    refreshConnectionStatus();
     authReadyResolve(user);
   } else {
+    currentUser=null;
+    refreshConnectionStatus();
     try {
       await signInAnonymously(auth);
     } catch(error) {
-      console.error(error);
-      setConnectionStatus("● Connection error", "var(--red)");
+      console.error("Firebase anonymous sign-in failed:",error);
+      setConnectionStatus("● Sign-in failed", "var(--red)");
       authReadyResolve(null);
     }
   }
+},error=>{
+  console.error("Firebase auth listener failed:",error);
+  setConnectionStatus("● Authentication error", "var(--red)");
+  authReadyResolve(null);
+});
+
+// Firebase's special connection node confirms database reachability separately
+// from successful authentication.
+onValue(ref(db,".info/connected"),snapshot=>{
+  databaseConnected=snapshot.val()===true;
+  refreshConnectionStatus();
+},error=>{
+  console.error("Firebase connection monitor failed:",error);
+  databaseConnected=false;
+  refreshConnectionStatus();
 });
 
 async function requireOnline() {
-  if(currentUser) return currentUser;
+  if(currentUser && databaseConnected) return currentUser;
+  if(!navigator.onLine) throw new Error("You appear to be offline. Reconnect and try again.");
 
   setConnectionStatus("● Connecting...", "var(--cyan)");
+  const user=await Promise.race([
+    authReady,
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("Connection timed out. Check your internet connection and Firebase settings.")),12000))
+  ]);
+  if(!user) throw new Error("Unable to sign in to the online service. Check that Anonymous Authentication is enabled in Firebase.");
 
-  const user=await authReady;
-
-  if(!user){
-    throw new Error("Unable to connect to the online service.");
+  // Wait briefly for the Realtime Database connection, not just authentication.
+  const deadline=Date.now()+10000;
+  while(!databaseConnected && Date.now()<deadline){
+    await new Promise(resolve=>setTimeout(resolve,200));
   }
-
+  if(!databaseConnected) throw new Error("Signed in, but the game database is unreachable. Check Firebase Realtime Database rules and network access.");
   return user;
 }
 
@@ -1754,18 +1783,6 @@ async function createRoom() {
     duoPlayerName=name.trim().slice(0,18);
     duoIsHost=true;
 
-    let code=makeCode();
-    let attempts=0;
-
-    while(attempts<5){
-      const snapshot=await get(roomRef(code));
-
-      if(!snapshot.exists()) break;
-
-      code=makeCode();
-      attempts++;
-    }
-
     const roomData={
       code,
       host:user.uid,
@@ -1795,7 +1812,19 @@ async function createRoom() {
       }
     };
 
-    await set(roomRef(code),roomData);
+    // Atomically claim a room code. A read-then-write check can overwrite a
+    // room if two hosts generate the same code at nearly the same time.
+    let code=null;
+    for(let attempt=0;attempt<12;attempt++){
+      const candidate=makeCode();
+      const candidateRoomData={...roomData,code:candidate};
+      const claim=await runTransaction(roomRef(candidate),existing=>{
+        if(existing!==null) return;
+        return candidateRoomData;
+      },{applyLocally:false});
+      if(claim.committed){ code=candidate; break; }
+    }
+    if(!code) throw new Error("Could not reserve a unique room code. Please try again.");
 
     currentRoomCode=code;
 
@@ -1828,40 +1857,30 @@ async function joinRoom() {
       return;
     }
 
-    const snapshot=await get(roomRef(code));
-
-    if(!snapshot.exists()){
-      alert("This room does not exist.");
-      return;
-    }
-
-    const room=snapshot.val();
-
-    if(room.status!=="waiting"){
-      alert("This challenge has already started.");
-      return;
-    }
-
-    const players=room.players || {};
-
-    if(players[user.uid]){
-      duoPlayerName=players[user.uid].name;
-      duoIsHost=room.host===user.uid;
-    } else {
-      if(Object.keys(players).length>=Number(room.maxPlayers || 2)){
-        alert("This room is full.");
-        return;
+    duoPlayerName=name.slice(0,18);
+    let joinReason="";
+    let joinedName=duoPlayerName;
+    const joinResult=await runTransaction(roomRef(code),room=>{
+      if(!room){ joinReason="This room does not exist."; return; }
+      if(room.status!=="waiting"){ joinReason="This challenge has already started."; return; }
+      room.players=room.players||{};
+      if(room.players[user.uid]){
+        joinedName=room.players[user.uid].name||duoPlayerName;
+        return room;
       }
+      const maxPlayers=Math.min(8,Math.max(2,Number(room.maxPlayers)||2));
+      if(Object.keys(room.players).length>=maxPlayers){ joinReason="This room is full."; return; }
+      room.players[user.uid]={name:duoPlayerName,joinedAt:Date.now(),ready:true};
+      return room;
+    },{applyLocally:false});
 
-      duoPlayerName=name.slice(0,18);
-      duoIsHost=false;
-
-      await set(playerRef(code,user.uid),{
-        name:duoPlayerName,
-        joinedAt:Date.now(),
-        ready:true
-      });
+    if(!joinResult.committed){
+      alert(joinReason||"Could not join this room. It may have changed; please try again.");
+      return;
     }
+    const joinedRoom=joinResult.snapshot.val();
+    duoPlayerName=joinedName;
+    duoIsHost=joinedRoom.host===user.uid;
 
     currentRoomCode=code;
     listenRoom(code);
@@ -1907,6 +1926,11 @@ function listenRoom(code) {
         window.showDuoResults(currentRoom);
       }
     }
+  },error=>{
+    console.error("Room listener failed:",error);
+    setConnectionStatus("● Room sync error", "var(--red)");
+    const message=document.getElementById("lobbyMessage");
+    if(message) message.textContent="Connection to this room was interrupted. Check your internet connection.";
   });
 }
 
@@ -2004,7 +2028,6 @@ window.firebaseDuo={
   onValue,
   runTransaction,
   remove,
-  push,
   roomRef,
   playerRef
 };
@@ -2078,14 +2101,14 @@ window.firebaseDuo={
       langRows.push([`Which ${language} word or phrase matches “${meaning}”?`,makeOptions(word,(VOCAB[language][level]||[]).map(x=>x[0])),word,`“${meaning}” corresponds to “${word}”.`]);
     })));
   }
-  addVariantSet('Languages',langRows,Math.min(400,langRows.length),'extra_language');
+  addVariantSet('Languages',langRows,400,'extra_language');
   // Existing curated subject banks are extended with differently framed review questions.
   const cultureRows=(typeof CULTURE_QUESTIONS!=='undefined'?CULTURE_QUESTIONS:[]);
   const logicRows=(typeof LOGIC_QUESTIONS!=='undefined'?LOGIC_QUESTIONS:[]);
   const scienceRows=(typeof SCIENCE_QUESTIONS!=='undefined'?SCIENCE_QUESTIONS:[]);
-  addVariantSet('Culture',cultureRows,Math.min(400,cultureRows.length),'extra_culture');
-  addVariantSet('Logic',logicRows,Math.min(400,logicRows.length),'extra_logic');
-  addVariantSet('Science',scienceRows,Math.min(400,scienceRows.length),'extra_science');
+  addVariantSet('Culture',cultureRows,400,'extra_culture');
+  addVariantSet('Logic',logicRows,400,'extra_logic');
+  addVariantSet('Science',scienceRows,400,'extra_science');
   // 400 freshly calculated arithmetic / algebra / geometry questions (answers computed, not guessed).
   let m=0;
   const pushMath=(question,answer,wrong,explanation)=>{
@@ -2413,7 +2436,7 @@ function renderDuoGame(room){
 
         <div class="duo-options">
           ${question.inputType==="number"
-            ? `<div class="duo-number-hunt"><input id="duoNumericAnswer" type="number" min="0" max="${Number(question.max || question.rangeMax || 1000)}" placeholder="Enter your next guess" style="width:100%;padding:14px;border-radius:12px;background:#101020;color:white;border:1px solid var(--border)"><button class="duo-answer-option" onclick="submitDuoAnswer(-1)">GUESS NUMBER</button><div class="arcade-hint">You can make as many guesses as you like before time runs out.</div><div id="duoNumberHistory" class="duo-number-history"></div></div>`
+            ? `<input id="duoNumericAnswer" type="number" min="1" max="1000" placeholder="Enter your number" ${myAnswer?"disabled":""} style="width:100%;padding:14px;border-radius:12px;background:#101020;color:white;border:1px solid var(--border)"><button class="duo-answer-option" onclick="submitDuoAnswer(-1)" ${myAnswer?"disabled":""}>GUESS NUMBER</button>`
             : optionHTML}
         </div>
 
@@ -2429,63 +2452,11 @@ function renderDuoGame(room){
           ${answeredCount}/2 players answered
         </div>
       </div>
-
-      <section class="duo-chat-panel" aria-label="Private room text chat">
-        <div class="duo-chat-heading"><strong>💬 Match chat</strong><span>Room players only</span></div>
-        <div id="duoChatMessages" class="duo-chat-messages" aria-live="polite"></div>
-        <div class="duo-chat-compose"><input id="duoChatInput" maxlength="240" placeholder="Write a short message…" autocomplete="off"><button type="button" onclick="sendDuoChatMessage()">Send</button></div>
-        <small class="muted">Keep messages respectful. Do not share personal contact details.</small>
-      </section>
     </div>
   `;
 
-  renderDuoChat(room);
-  if(question.inputType==="number"){
-    const history=document.getElementById("duoNumberHistory");
-    const target=Number(question.answer);
-    if(history){
-      history.innerHTML=players.map(player=>{
-        const entry=answers[player.uid]||{};
-        const guesses=Array.isArray(entry.guesses)?entry.guesses:(entry.value!==undefined?[{value:entry.value}]:[]);
-        return `<div class="duo-number-player"><strong>${duoEscape(player.name)}</strong><div>${guesses.map(g=>{const n=Number(g.value);const hint=n===target?'✓ Correct':n<target?'Higher ↑':'Lower ↓';return `<span class="duo-number-chip">${n} · ${hint}</span>`;}).join(' ')||'<span class="muted">No guesses yet</span>'}</div></div>`;
-      }).join('');
-    }
-    const input=document.getElementById("duoNumericAnswer");
-    if(input) input.max=String(Number(question.max || question.rangeMax || 1000));
-  }
   duoStartTimer(room);
 }
-
-function renderDuoChat(room){
-  const box=document.getElementById("duoChatMessages");
-  if(!box) return;
-  const players=duoPlayers(room);
-  const names=Object.fromEntries(players.map(p=>[p.uid,p.name]));
-  const messages=Object.values(room.chat||{}).sort((a,b)=>Number(a.createdAt||0)-Number(b.createdAt||0)).slice(-20);
-  box.innerHTML=messages.map(m=>`<div class="duo-chat-message"><strong>${duoEscape(names[m.uid]||m.name||"Player")}</strong><span>${duoEscape(m.text||"")}</span></div>`).join("") || '<p class="muted">No messages yet. Say hello!</p>';
-  box.scrollTop=box.scrollHeight;
-}
-
-window.sendDuoChatMessage=async function(){
-  const room=window.getCurrentRoom();
-  const user=window.getCurrentUser();
-  const input=document.getElementById("duoChatInput");
-  const text=String(input?.value||"").trim();
-  if(!room||!user||!text) return;
-  if(text.length>240) return;
-  if(!duoPlayers(room).some(p=>p.uid===user.uid)) return;
-  // Avoid sharing contact details in this in-game chat.
-  if(/(?:https?:\/\/|www\.|@\w+|\+?\d[\d\s().-]{7,})/i.test(text)){
-    alert("For safety, links, contact details and phone numbers are not allowed in match chat.");
-    return;
-  }
-  try{
-    const api=window.firebaseDuo;
-    const messageRef=api.push(api.ref(api.db,`rooms/${room.code}/chat`));
-    await api.set(messageRef,{uid:user.uid,name:window.getDuoPlayerName()||"Player",text,createdAt:Date.now()});
-    input.value="";
-  }catch(error){console.error(error);alert("Message could not be sent. Please try again.");}
-};
 
 /* ---------- SYNCHRONIZED TIMER ---------- */
 
@@ -2527,71 +2498,75 @@ function duoStartTimer(room){
 
 async function submitDuoAnswer(optionIndex){
   if(duoSubmitting) return;
+
   const room=window.getCurrentRoom();
   const user=window.getCurrentUser();
+
   if(!room || !user || room.status!=="playing") return;
+
   const round=room.round;
   const question=duoCurrentQuestion(room);
-  if(!question) return;
-  const api=window.firebaseDuo;
-  if(!api) return;
 
-  // Number Hunt is a repeated-guess race, not a one-answer question.
-  if(question.inputType==="number"){
-    const input=document.getElementById("duoNumericAnswer");
-    const value=Number(input?.value);
-    const max=Number(question.max || question.rangeMax || 1000);
-    if(!Number.isInteger(value) || value<0 || value>max){
-      const status=document.getElementById("duoAnswerStatus");
-      if(status) status.textContent=`Enter a whole number from 0 to ${max}.`;
-      return;
-    }
-    const target=Number(question.answer);
-    const elapsedMs=Math.max(0,Date.now()-Number(room.roundStartedAt||Date.now()));
-    duoSubmitting=true;
-    try{
-      const answerRef=api.ref(api.db,`rooms/${room.code}/answers/${round}/${user.uid}`);
-      await api.runTransaction(answerRef,current=>{
-        const existing=current||{};
-        if(existing.correct===true) return existing;
-        const guesses=Array.isArray(existing.guesses)?existing.guesses.slice():[];
-        guesses.push({value,elapsedMs,submittedAt:Date.now()});
-        return {value,guesses,correct:value===target,elapsedMs,submittedAt:Date.now(),stake:10};
-      });
-      if(input) input.value="";
-      if(input) input.focus();
-      const status=document.getElementById("duoAnswerStatus");
-      if(status) status.textContent=value===target?"Exact number! You win this round.":(value<target?"Higher! Try a larger number.":"Lower! Try a smaller number.");
-    }catch(error){
-      console.error(error);
-      alert("Your guess could not be submitted. Please try again.");
-    }finally{duoSubmitting=false;}
+  if(!question) return;
+
+  if(room.answers?.[round]?.[user.uid]){
     return;
   }
 
-  if(room.answers?.[round]?.[user.uid]) return;
-  const options=Array.isArray(question.options)?question.options:[];
-  const value=options[optionIndex];
+  const options=Array.isArray(question.options)
+    ? question.options
+    : [];
+
+  const value=question.inputType==="number"
+    ? String(document.getElementById("duoNumericAnswer")?.value || "").trim()
+    : options[optionIndex];
+
   if(value===undefined || value==="") return;
+
   const stakeElement=document.getElementById("duoStake");
-  const stake=Number(stakeElement?.value||10);
-  const elapsedMs=Math.max(0,Date.now()-Number(room.roundStartedAt||Date.now()));
-  const answerData={value,correct:duoCorrect(question,value),elapsedMs,submittedAt:Date.now(),stake};
+  const stake=Number(stakeElement?.value || 10);
+
+  const elapsedMs=Math.max(
+    0,
+    Date.now()-Number(room.roundStartedAt || Date.now())
+  );
+
+  const answerData={
+    value,
+    correct:duoCorrect(question,value),
+    elapsedMs,
+    submittedAt:Date.now(),
+    stake
+  };
+
   duoSubmitting=true;
+
   try{
-    await api.set(api.ref(api.db,`rooms/${room.code}/answers/${round}/${user.uid}`),answerData);
+    const api=window.firebaseDuo;
+
+    await api.set(
+      api.ref(
+        api.db,
+        `rooms/${room.code}/answers/${round}/${user.uid}`
+      ),
+      answerData
+    );
+
     const status=document.getElementById("duoAnswerStatus");
-    if(status) status.textContent="Answer submitted! Waiting for the other player...";
-  }catch(error){console.error(error);alert("Your answer could not be submitted. Try again.");}
-  finally{duoSubmitting=false;}
+
+    if(status){
+      status.textContent="Answer submitted! Waiting for the other player...";
+    }
+
+  }catch(error){
+    console.error(error);
+    alert("Your answer could not be submitted. Try again.");
+  }finally{
+    duoSubmitting=false;
+  }
 }
 
 /* ---------- ROUND RESOLUTION ---------- */
-
-function questionForRoundIsNumber(room,roundNumber){
-  const q=room.questions?.[roundNumber];
-  return q?.inputType==="number" || q?.type==="number";
-}
 
 async function resolveDuoRound(code,roundNumber){
   if(!window.getDuoIsHost()) return;
@@ -2618,8 +2593,7 @@ async function resolveDuoRound(code,roundNumber){
     // First correct answer wins the round instantly; otherwise wait for all answers or timeout.
     const elapsed=(Date.now()-Number(room.roundStartedAt || Date.now()))/1000;
     const firstCorrect=Object.values(answers).some(answer=>answer && answer.correct===true);
-    const isNumberHunt=Boolean(questionForRoundIsNumber(room,roundNumber));
-    if(!firstCorrect && elapsed<Number(room.seconds) && (isNumberHunt || Object.keys(answers).length<players.length)){
+    if(!firstCorrect && Object.keys(answers).length<players.length && elapsed<Number(room.seconds)){
       return;
     }
 
@@ -2645,33 +2619,6 @@ async function resolveDuoRound(code,roundNumber){
     const lives={...(room.lives || {})};
 
     const roundDetails={};
-
-    if(question.inputType==="number"){
-      const target=Number(question.answer);
-      const exact=players.filter(p=>answers[p.uid]?.correct===true)
-        .sort((a,b)=>Number(answers[a.uid].elapsedMs||0)-Number(answers[b.uid].elapsedMs||0));
-      let winners=[];
-      if(exact.length){
-        const fastestTime=Number(answers[exact[0].uid].elapsedMs||0);
-        winners=exact.filter(p=>Number(answers[p.uid].elapsedMs||0)===fastestTime);
-      }else if(elapsed>=Number(room.seconds)){
-        let best=Infinity;
-        players.forEach(p=>{
-          const guesses=Array.isArray(answers[p.uid]?.guesses)?answers[p.uid].guesses:[];
-          guesses.forEach(g=>{const d=Math.abs(Number(g.value)-target);if(d<best){best=d;winners=[p];}else if(d===best && !winners.some(w=>w.uid===p.uid)){winners.push(p);}});
-        });
-      }
-      players.forEach(p=>{roundDetails[p.uid]={answered:Boolean(answers[p.uid]),correct:winners.some(w=>w.uid===p.uid),value:answers[p.uid]?.value??null,elapsedMs:answers[p.uid]?.elapsedMs??null,points:0,guesses:answers[p.uid]?.guesses||[]};});
-      winners.forEach(p=>{scores[p.uid]=(scores[p.uid]||0)+10;roundDetails[p.uid].points=10;});
-      const nextRound=roundNumber+1;
-      const finished=nextRound>=room.questions.length;
-      await api.update(api.roomRef(code),{
-        scores,streaks,lives,roundResult:{round:roundNumber,question:question.question||"Number Hunt",answer:String(target),details:roundDetails,winners:winners.map(p=>p.uid),reason:exact.length?"exact":"closest"},
-        status:finished?"finished":"playing",round:finished?roundNumber:nextRound,
-        roundStartedAt:finished?room.roundStartedAt:Date.now(),answers:{},resolved:{},finishedAt:finished?Date.now():null
-      });
-      return;
-    }
 
     players.forEach(player=>{
       const answer=answers[player.uid];
@@ -3507,13 +3454,13 @@ window.addEventListener("beforeunload",()=>{
  EMOJI.forEach(r=>pushArcadeQ('Emoji Detective',`Decode this emoji clue: ${r[0]}`,r[1],r[2]));
  PICTURES.forEach(r=>pushArcadeQ('Picture Detective',`${r[1]} ${r[0]}`,r[2],r[3]));
  WORDS.forEach(word=>{const scrambled=word.toUpperCase().split('').sort(()=>Math.random()-.5).join('');pushArcadeQ('Word Master',`Unscramble these letters: ${scrambled}`,word.toUpperCase(),shuffle(WORDS.filter(w=>w!==word).map(w=>w.toUpperCase())).slice(0,3));});
- for(let i=0;i<200;i++){const max=[50,100,500,1000][i%4],target=Math.floor(Math.random()*(max+1));window.DC_ARCADE_QUESTION_BANK.push({id:'arcade_number_'+i,pack:'Arcade · Number Hunt',question:`Number Hunt: guess the secret number from 0 to ${max}. Your opponent is guessing too — be the first to enter the exact number.`,options:[],answer:String(target),max,inputType:'number',explanation:`The secret number was ${target}.`,family:'arcade_number_'+i,type:'number'});}
+ for(let i=0;i<200;i++){const max=[50,100,500,1000][i%4],target=1+Math.floor(Math.random()*max);window.DC_ARCADE_QUESTION_BANK.push({id:'arcade_number_'+i,pack:'Arcade · Number Hunt',question:`Number Hunt: guess the secret number from 1 to ${max}. Your opponent is guessing too — be the first to enter the exact number.`,options:[],answer:String(target),inputType:'number',explanation:`The secret number was ${target}.`,family:'arcade_number_'+i,type:'number'});}
  window.DC_ARCADE_QUESTION_COUNT=window.DC_ARCADE_QUESTION_BANK.length;
  const MODE_NAMES={number:'Number Hunt',word:'Word Master',animals:'Animal Kingdom',geography:'Geography Battle',knowledge:'Knowledge Arena',memory:'Memory Rush',logic:'Logic Master',emoji:'Emoji Detective',picture:'Picture Detective',quickmath:'Quick Math',truefalse:'True or False',oddone:'Odd One Out',typing:'Typing Sprint',pattern:'Pattern Rush'};
  function updateProfile(){ $('arcadeXP').textContent=profile.xp;$('arcadeRank').textContent=rank();$('arcadeBestStreak').textContent=profile.bestStreak+' 🔥';const rows=Object.entries(profile.records).sort((a,b)=>b[1]-a[1]);$('arcadeLeaderboard').innerHTML=rows.length?rows.map(([k,v],i)=>`<div class="score-row" style="padding:9px 0;border-bottom:1px solid var(--border)"><span style="flex:1">${i+1}. ${MODE_NAMES[k]||k}</span><strong>${v} pts</strong></div>`).join(''):'Play a challenge to create your first record.'; }
  window.openArcade=()=>{showScreen('arcadeScreen');updateProfile();};
  function makeRound(mode,diff){
-  if(mode==='number'){let max=diff==='easy'?50:diff==='medium'?100:diff==='hard'?500:1000;return {kind:'number',target:1+Math.floor(Math.random()*max),max,tries:0,limit:Infinity};}
+  if(mode==='number'){let max=diff==='easy'?50:diff==='medium'?100:diff==='hard'?500:1000;return {kind:'number',target:1+Math.floor(Math.random()*max),max,tries:0,limit:diff==='easy'?8:diff==='medium'?7:diff==='hard'?9:10};}
   if(mode==='word'){let word=pick(WORDS).toUpperCase(),scr=word.split('').sort(()=>Math.random()-.5).join('');if(scr===word)scr=word.split('').reverse().join('');return {kind:'text',answer:word,question:'Unscramble the letters to find the hidden word:',visual:scr.split('').join(' · '),hint:`${word.length} letters`,caseInsensitive:true};}
   if(mode==='animals'){let a=pick(ANIMALS);return {kind:'mcq',question:a[1],visual:a[2],answer:a[0],options:shuffle([a[0],...shuffle(ANIMALS.filter(x=>x[0]!==a[0]).map(x=>x[0])).slice(0,3)]),label:'ANIMAL CLUE'};}
   if(mode==='geography'||mode==='knowledge'||mode==='logic'){let row=pick(mode==='geography'?GEO:mode==='knowledge'?KNOW:LOGIC);return {kind:'mcq',question:row[0],answer:row[1],options:shuffle([row[1],...row[2]]),label:MODE_NAMES[mode].toUpperCase()};}
@@ -3529,13 +3476,13 @@ window.addEventListener("beforeunload",()=>{
  window.startArcadeGame=()=>{const mode=document.querySelector('input[name="arcadeMode"]:checked')?.value||'number';start(mode,$('arcadeDifficulty').value,Number($('arcadeRounds').value));};
  window.startDailyArcade=()=>{const d=new Date();const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();const modes=Object.keys(MODE_NAMES);start(modes[seed%modes.length],'hard',5,true);};
  function render(){clearInterval(tick);if(state.index>=state.count){finish();return;}state.round=makeRound(state.mode,state.diff);state.answered=false;state.remaining=state.mode==='number'?45:30;selected=null;$('arcadeGameTag').textContent=MODE_NAMES[state.mode].toUpperCase();$('arcadeRoundTitle').textContent=`Round ${state.index+1} / ${state.count}`;$('arcadeTimer').textContent=state.remaining+'s';$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeLevel').textContent=state.diff[0].toUpperCase()+state.diff.slice(1);$('arcadeProgress').style.width=(state.index/state.count*100)+'%';$('arcadePrompt').textContent=state.round.question|| (state.mode==='number'?'Guess the secret number!':'');$('arcadeVisual').textContent=state.round.visual||'';$('arcadeOptions').innerHTML='';$('arcadeInputArea').innerHTML='';$('arcadeFeedback').className='feedback';$('arcadeFeedback').textContent='';$('arcadeSubmit').classList.remove('hidden');$('arcadeNext').classList.add('hidden');
-  if(state.round.kind==='number'){$('arcadePrompt').textContent=`Guess the secret number between 1 and ${state.round.max}.`; $('arcadeVisual').textContent='🔢';$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" type="number" min="1" max="${state.round.max}" placeholder="Enter a number"><p class="arcade-hint" id="numberHint">Unlimited guesses until the timer ends. Every guess gives you a clue.</p>`;$('arcadeSubmit').textContent='GUESS';}
+  if(state.round.kind==='number'){$('arcadePrompt').textContent=`Guess the secret number between 1 and ${state.round.max}.`; $('arcadeVisual').textContent='🔢';$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" type="number" min="1" max="${state.round.max}" placeholder="Enter a number"><p class="arcade-hint" id="numberHint">You have ${state.round.limit} attempts. Every guess gives you a clue.</p>`;$('arcadeSubmit').textContent='GUESS';}
   else if(state.round.kind==='text'){$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Type your answer"><p class="arcade-hint">${state.round.hint}</p>`;$('arcadeSubmit').textContent='SUBMIT';}
   else if(state.round.kind==='memory'){$('arcadeVisual').innerHTML=`<div class="arcade-memory">${state.round.sequence.map(x=>`<span>${x}</span>`).join('')}</div>`;$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Repeat the symbols separated by spaces"><p class="arcade-hint">Look carefully. The sequence will disappear when you submit.</p>`;$('arcadeSubmit').textContent='SUBMIT SEQUENCE';}
   else {state.round.options.forEach((o,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=()=>{if(state.answered)return;selected=o;document.querySelectorAll('#arcadeOptions .answer').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};$('arcadeOptions').appendChild(b);});$('arcadeSubmit').textContent='LOCK ANSWER';}
   tick=setInterval(()=>{if(!state||state.answered)return;state.remaining--; $('arcadeTimer').textContent=state.remaining+'s';if(state.remaining<=0)resolve(false,'Time is up!');},1000);
  }
- window.submitArcadeAnswer=()=>{if(!state||state.answered)return;let r=state.round;if(r.kind==='number'){let n=Number($('arcadeAnswerInput')?.value);if(!Number.isFinite(n)||n<1||n>r.max){$('numberHint').textContent=`Enter a number from 1 to ${r.max}.`;return;}r.tries++;if(n===r.target){resolve(true,`Correct! The number was ${r.target}.`);return;}$('numberHint').textContent=`${n<r.target?'Higher ⬆️':'Lower ⬇️'} — Keep guessing before time runs out.`;$('arcadeAnswerInput').value='';$('arcadeAnswerInput').focus();return;}
+ window.submitArcadeAnswer=()=>{if(!state||state.answered)return;let r=state.round;if(r.kind==='number'){let n=Number($('arcadeAnswerInput')?.value);if(!Number.isFinite(n)||n<1||n>r.max){$('numberHint').textContent=`Enter a number from 1 to ${r.max}.`;return;}r.tries++;if(n===r.target){resolve(true,`Correct! The number was ${r.target}.`);return;}if(r.tries>=r.limit){resolve(false,`No attempts left. The number was ${r.target}.`);return;}$('numberHint').textContent=`${n<r.target?'Higher ⬆️':'Lower ⬇️'} — ${r.limit-r.tries} attempts left.`;$('arcadeAnswerInput').value='';$('arcadeAnswerInput').focus();return;}
   let value=r.kind==='mcq'?selected:$('arcadeAnswerInput')?.value?.trim();if(!value){$('arcadeFeedback').className='feedback show bad';$('arcadeFeedback').textContent='Choose or enter an answer first.';return;}let correct=r.kind==='mcq'?value===r.answer:(r.caseInsensitive?value.toUpperCase().replace(/\s+/g,'')===r.answer.replace(/\s+/g,''):value.replace(/\s+/g,' ').trim()===r.answer);resolve(correct,correct?'Correct!':`Not quite. The answer was ${r.answer}.`);
  };
  function resolve(ok,msg){if(!state||state.answered)return;state.answered=true;clearInterval(tick);let r=state.round;if(ok){state.correct++;state.streak++;let base=state.diff==='easy'?10:state.diff==='medium'?15:state.diff==='hard'?22:30;let speed=Math.max(0,Math.floor(state.remaining/5));state.score+=base+speed+Math.min(state.streak*2,20);}else state.streak=0;profile.bestStreak=Math.max(profile.bestStreak,state.streak);$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeFeedback').className='feedback show '+(ok?'good':'bad');$('arcadeFeedback').textContent=msg;if(r.kind==='number'||r.kind==='text'||r.kind==='memory'){$('arcadeSubmit').classList.add('hidden');}else{document.querySelectorAll('#arcadeOptions .answer').forEach(b=>{b.disabled=true;if(b.textContent.slice(3)===r.answer)b.classList.add('correct');else if(b.textContent.slice(3)===selected&&!ok)b.classList.add('wrong');});$('arcadeSubmit').classList.add('hidden');}$('arcadeNext').classList.remove('hidden');$('arcadeProgress').style.width=((state.index+1)/state.count*100)+'%';}
@@ -3546,6 +3493,11 @@ window.addEventListener("beforeunload",()=>{
 })();
 </script>
 
-<!-- UPDATE NOTES: Number Hunt now supports repeated guesses, Higher/Lower hints, instant exact-number win, and closest-guess timeout scoring.  +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
+<!-- UPDATE NOTES: +2,000 original-subject question records; 14 arcade mini-games; Arcade Mini-Games added to Duo rooms; first-correct instant skip and automatic next-round advance in Duo Speed Race. -->
+<script>
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support unavailable:",error)));
+}
+</script>
 </body>
 </html>

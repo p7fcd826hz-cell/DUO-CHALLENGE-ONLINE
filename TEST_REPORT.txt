@@ -1,0 +1,27 @@
+DUO CHALLENGE — VERIFICATION REPORT
+Date: 2026-11-30
+Source inspected: supplied index(6).html (156,449 bytes)
+
+PASSED CHECKS
+- All 9 inline JavaScript blocks passed Node.js syntax checking (including the Firebase ES module block).
+- Service worker JavaScript passed Node.js syntax checking.
+- HTML parsed successfully; 11 screen sections detected.
+- No duplicate static HTML IDs detected.
+- PWA manifest parsed as valid JSON and declares both 192px and 512px icons.
+- ZIP archive integrity check passed.
+
+REPAIRS APPLIED
+- Firebase authentication listener now handles auth errors explicitly.
+- Connection indicator now distinguishes sign-in from actual Realtime Database connectivity using .info/connected.
+- Online actions now fail with a clear timeout/error instead of waiting indefinitely.
+- Room code creation now uses an atomic Firebase transaction, avoiding accidental overwrite if two hosts generate the same code.
+- Joining a room now uses an atomic transaction and enforces the room capacity under simultaneous joins.
+- Room subscription errors now appear in the UI and console.
+- Added PWA manifest, Apple touch icon and a same-origin offline app-shell service worker.
+
+NOT VERIFIED / REMAINING WORK
+- End-to-end Firebase login, room creation, joining from a second device, live synchronization and gameplay were NOT tested. This environment could not resolve/reach GitHub Pages or Firebase; browser navigation was blocked by the execution environment.
+- No real browser interaction test could be completed for the same environment restriction.
+- The supplied index(6).html does not include the requested integrated Messenger module. This repair does not claim Messenger is implemented.
+- Firebase Console configuration and database security rules were not changed. Anonymous Authentication must be enabled. Database rules should be scoped to rooms and authenticated users; do not leave unrestricted public write access.
+- This is a repaired local package. It has NOT been uploaded/deployed to the user's GitHub repository.
