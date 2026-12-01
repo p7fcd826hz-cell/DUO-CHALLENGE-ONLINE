@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101020">
-<title>DUO CHALLENGE — Arcade Update 2026</title>
+<title>DUO CHALLENGE — Updated Arena</title>
 <style>
 :root {
   --bg:#071326;
@@ -22,6 +22,7 @@
 }
 *{box-sizing:border-box}
 body{
+  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
   margin:0;
   background:radial-gradient(circle at top,#142b4b 0,#071326 58%);
   color:var(--text);
@@ -32,14 +33,14 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 header{
   display:flex;align-items:center;justify-content:space-between;
-  padding:18px 5%;border-bottom:1px solid var(--border);
-  position:sticky;top:0;background:rgba(16,16,32,.94);
+  padding:calc(18px + env(safe-area-inset-top)) 5% 18px;border-bottom:1px solid var(--border);
+  position:relative;flex:0 0 auto;top:auto;background:rgba(7,19,38,.97);
   backdrop-filter:blur(12px);z-index:10;
 }
-.logo{font-weight:900;font-size:22px;letter-spacing:1px}
+.logo{font-weight:900;font-size:clamp(16px,4.5vw,22px);letter-spacing:1px;white-space:nowrap}
 .logo span{color:var(--purple)}
 .status{font-size:12px;color:var(--muted)}
-main{width:min(1050px,94%);margin:35px auto 70px}
+main{width:min(1050px,94%);margin:0 auto;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28px 0 calc(32px + env(safe-area-inset-bottom))} footer{display:none}
 .screen{display:none}
 .screen.active{display:block;animation:appear .25s ease}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -491,10 +492,13 @@ input,select,textarea{font-size:16px!important;}
     <div class="field">
       <label>Time per question</label>
       <select id="soloTime">
-        <option value="15">15 seconds</option>
-        <option value="20" selected>20 seconds</option>
-        <option value="30">30 seconds</option>
-        <option value="45">45 seconds</option>
+        <option value="15">15 seconds · Fast</option>
+        <option value="30">30 seconds · Quick</option>
+        <option value="45" selected>45 seconds · Standard</option>
+        <option value="60">60 seconds · Relaxed</option>
+        <option value="90">90 seconds · Extended</option>
+        <option value="120">120 seconds · Long</option>
+        <option value="0">No time limit</option>
       </select>
     </div>
     <button class="primary full" onclick="startSolo()">START SOLO GAME →</button>
@@ -580,6 +584,8 @@ input,select,textarea{font-size:16px!important;}
         <option value="10" selected>10 rounds</option>
         <option value="15">15 rounds</option>
         <option value="20">20 rounds</option>
+        <option value="30">30 rounds</option>
+        <option value="50">50 rounds</option>
       </select>
     </div>
     <div class="field">
@@ -589,6 +595,8 @@ input,select,textarea{font-size:16px!important;}
         <option value="20" selected>20 seconds</option>
         <option value="30">30 seconds</option>
         <option value="45">45 seconds</option>
+        <option value="60">60 seconds</option>
+        <option value="90">90 seconds</option>
       </select>
     </div>
     <div class="actions">
@@ -726,7 +734,7 @@ input,select,textarea{font-size:16px!important;}
       <label class="check"><input type="radio" name="arcadeMode" value="pattern"> 🔁 Pattern Rush</label>
     </div>
     <div class="field"><label>Difficulty</label><select id="arcadeDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="extreme">Extreme</option></select></div>
-    <div class="field"><label>Round length</label><select id="arcadeRounds"><option value="5">5 rounds</option><option value="10" selected>10 rounds</option><option value="15">15 rounds</option><option value="20">20 rounds</option></select></div>
+    <div class="field"><label>Round length</label><select id="arcadeRounds"><option value="5">5 rounds</option><option value="10" selected>10 rounds</option><option value="15">15 rounds</option><option value="20">20 rounds</option></select></div>\n    <div class="field"><label>Time per mini-game round</label><select id="arcadeTime"><option value="15">15 seconds · Fast</option><option value="30">30 seconds · Quick</option><option value="45" selected>45 seconds · Standard</option><option value="60">60 seconds · Relaxed</option><option value="90">90 seconds · Extended</option><option value="120">120 seconds · Long</option></select></div>
     <div class="actions"><button class="primary" onclick="startArcadeGame()">START CHALLENGE →</button><button class="secondary" onclick="startDailyArcade()">🎯 DAILY CHALLENGE</button></div>
     <p class="muted" id="arcadeBankInfo" style="font-size:12px;margin-top:14px">14 mini-game types · +2,000 educational questions · Arcade Mini-Games are also available in online Duo rooms.</p><div class="notice" style="margin-top:10px"><b>Mini-game content:</b> Number Hunt — unlimited generated numbers (1–1,000); Word Master — 80+ words; Animal Kingdom — 50+ animal clues; Geography — 40+ locations; Knowledge — 30+ facts; Memory Rush — unlimited sequences; Logic — 25+ puzzles; Emoji Detective — 20+ clues; Picture Detective — 15+ symbol-identification rounds; Quick Math — 8+ calculation templates; True or False — 8+ statements; Odd One Out — 5+ sets; Typing Sprint — 20+ words; Pattern Rush — unlimited sequences. New question variants are selected randomly.</div>
   </div>
@@ -1427,6 +1435,8 @@ function renderQuestion() {
 
   updateSoloTimerDisplay();
 
+  if(soloState.seconds===0) return;
+
   soloState.timer=setInterval(()=>{
     if(soloState.answered){
       clearInterval(soloState.timer);
@@ -1445,8 +1455,8 @@ function renderQuestion() {
 
 function updateSoloTimerDisplay() {
   const timer=document.getElementById("soloTimer");
-  timer.textContent=soloState.remaining+"s";
-  timer.style.color=soloState.remaining<=5
+  timer.textContent=soloState.seconds===0?"∞":soloState.remaining+"s";
+  timer.style.color=soloState.seconds!==0 && soloState.remaining<=5
     ? "var(--red)"
     : "var(--cyan)";
 }
@@ -1468,7 +1478,7 @@ function answer(value) {
   rememberQuestion(q);
 
   if(isCorrect){
-    const bonus=Math.max(0,Math.floor(soloState.remaining/5));
+    const bonus=soloState.seconds===0?0:Math.max(0,Math.floor(soloState.remaining/5));
     soloState.score+=10+bonus;
     soloState.correct++;
   }
@@ -3447,10 +3457,10 @@ window.addEventListener("beforeunload",()=>{
   if(mode==='oddone'){let row=pick(ODDONE);return {kind:'mcq',question:row[0],answer:row[1],options:shuffle([row[1],...row[2]]),label:'ODD ONE OUT'};}
   if(mode==='typing'){let word=pick(TYPEWORDS).toUpperCase();return {kind:'text',answer:word,question:'Typing Sprint: type this word exactly as fast as you can.',visual:word.split('').join(' · '),hint:`${word.length} letters`,caseInsensitive:true};}
  }
- function start(mode,diff,count,daily=false){clearInterval(tick);state={mode,diff,count,index:0,score:0,correct:0,streak:0,round:null,answered:false,remaining:mode==='number'?50:30,daily};showScreen('arcadePlayScreen');render();}
- window.startArcadeGame=()=>{const mode=document.querySelector('input[name="arcadeMode"]:checked')?.value||'number';start(mode,$('arcadeDifficulty').value,Number($('arcadeRounds').value));};
+ function start(mode,diff,count,daily=false,seconds=null){clearInterval(tick);const chosenSeconds=Number(seconds)|| (mode==='number'?50:30);state={mode,diff,count,index:0,score:0,correct:0,streak:0,round:null,answered:false,seconds:chosenSeconds,remaining:chosenSeconds,daily};showScreen('arcadePlayScreen');render();}
+ window.startArcadeGame=()=>{const mode=document.querySelector('input[name="arcadeMode"]:checked')?.value||'number';start(mode,$('arcadeDifficulty').value,Number($('arcadeRounds').value),false,Number($('arcadeTime').value));};
  window.startDailyArcade=()=>{const d=new Date();const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();const modes=Object.keys(MODE_NAMES);start(modes[seed%modes.length],'hard',5,true);};
- function render(){clearInterval(tick);if(state.index>=state.count){finish();return;}state.round=makeRound(state.mode,state.diff);state.answered=false;state.remaining=state.mode==='number'?45:30;selected=null;$('arcadeGameTag').textContent=MODE_NAMES[state.mode].toUpperCase();$('arcadeRoundTitle').textContent=`Round ${state.index+1} / ${state.count}`;$('arcadeTimer').textContent=state.remaining+'s';$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeLevel').textContent=state.diff[0].toUpperCase()+state.diff.slice(1);$('arcadeProgress').style.width=(state.index/state.count*100)+'%';$('arcadePrompt').textContent=state.round.question|| (state.mode==='number'?'Guess the secret number!':'');$('arcadeVisual').textContent=state.round.visual||'';$('arcadeOptions').innerHTML='';$('arcadeInputArea').innerHTML='';$('arcadeFeedback').className='feedback';$('arcadeFeedback').textContent='';$('arcadeSubmit').classList.remove('hidden');$('arcadeNext').classList.add('hidden');
+ function render(){clearInterval(tick);if(state.index>=state.count){finish();return;}state.round=makeRound(state.mode,state.diff);state.answered=false;state.remaining=state.seconds;selected=null;$('arcadeGameTag').textContent=MODE_NAMES[state.mode].toUpperCase();$('arcadeRoundTitle').textContent=`Round ${state.index+1} / ${state.count}`;$('arcadeTimer').textContent=state.remaining+'s';$('arcadeScore').textContent=state.score;$('arcadeStreak').textContent=state.streak+' 🔥';$('arcadeLevel').textContent=state.diff[0].toUpperCase()+state.diff.slice(1);$('arcadeProgress').style.width=(state.index/state.count*100)+'%';$('arcadePrompt').textContent=state.round.question|| (state.mode==='number'?'Guess the secret number!':'');$('arcadeVisual').textContent=state.round.visual||'';$('arcadeOptions').innerHTML='';$('arcadeInputArea').innerHTML='';$('arcadeFeedback').className='feedback';$('arcadeFeedback').textContent='';$('arcadeSubmit').classList.remove('hidden');$('arcadeNext').classList.add('hidden');
   if(state.round.kind==='number'){$('arcadePrompt').textContent=`Guess the secret number between 1 and ${state.round.max}.`; $('arcadeVisual').textContent='🔢';$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" type="number" min="1" max="${state.round.max}" placeholder="Enter a number"><p class="arcade-hint" id="numberHint">You have ${state.round.limit} attempts. Every guess gives you a clue.</p>`;$('arcadeSubmit').textContent='GUESS';}
   else if(state.round.kind==='text'){$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Type your answer"><p class="arcade-hint">${state.round.hint}</p>`;$('arcadeSubmit').textContent='SUBMIT';}
   else if(state.round.kind==='memory'){$('arcadeVisual').innerHTML=`<div class="arcade-memory">${state.round.sequence.map(x=>`<span>${x}</span>`).join('')}</div>`;$('arcadeInputArea').innerHTML=`<input id="arcadeAnswerInput" class="arcade-input" autocomplete="off" placeholder="Repeat the symbols separated by spaces"><p class="arcade-hint">Look carefully. The sequence will disappear when you submit.</p>`;$('arcadeSubmit').textContent='SUBMIT SEQUENCE';}
